@@ -1,0 +1,55 @@
+<resources>
+    <string name="app_name">App Scaffold</string>
+
+    <!-- Navigasi & Menu -->
+    <string name="tab_home">Beranda</string>
+    <string name="tab_explore">Jelajah</string>
+    <string name="tab_tools">Alat</string>
+    <string name="menu_title">Menu</string>
+    <string name="menu_settings">Pengaturan</string>
+    <string name="menu_quick_action">Aksi Cepat (Dummy)</string>
+    <string name="menu_quick_action_sub">Contoh item submenu</string>
+    <string name="menu_quick_opt_1">Opsi Dummy 1</string>
+    <string name="menu_quick_opt_2">Opsi Dummy 2</string>
+
+    <!-- Pengaturan & Tema -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_section_general">Tampilan</string>
+    <string name="settings_theme_mode_label">Tema Tampilan</string>
+    <string name="settings_theme_mode_sub">Pilih mode gelap atau terang</string>
+    <string name="theme_dark_light_mode_title">Mode Gelap dan Terang</string>
+    <string name="theme_mode_system">Ikuti sistem</string>
+    <string name="theme_mode_light">Terang</string>
+    <string name="theme_mode_dark">Gelap</string>
+    <string name="settings_theme_color_label">Tema Warna</string>
+    <string name="settings_theme_color_sub">Sesuaikan tema warna aplikasi</string>
+    <string name="theme_style_default">Bawaan</string>
+    <string name="theme_toast_applied">Tema warna diterapkan!</string>
+    <string name="theme_custom_color_picker">Pilih Warna Kustom</string>
+    <string name="settings_item_language_label">Bahasa Aplikasi</string>
+    <string name="settings_item_language_sub">Pilih bahasa tampilan antarmuka</string>
+    <string name="theme_system">Sistem</string>
+
+    <!-- Preferensi Dummy -->
+    <string name="settings_section_preferences">Preferensi Umum</string>
+    <string name="settings_pref_notifications_title">Notifikasi</string>
+    <string name="settings_pref_notifications_sub">Contoh toggle pengaturan berbasis SharedPreferences</string>
+    <string name="settings_pref_compact_title">Mode Ringkas</string>
+    <string name="settings_pref_compact_sub">Contoh toggle preferensi tampilan dummy</string>
+
+    <!-- Tentang Aplikasi -->
+    <string name="settings_section_about">Tentang Aplikasi</string>
+    <string name="settings_terms_label">Syarat dan Ketentuan</string>
+    <string name="settings_terms_sub">Baca syarat dan ketentuan penggunaan layanan</string>
+    <string name="settings_privacy_label">Kebijakan Privasi</string>
+    <string name="settings_privacy_sub">Pahami bagaimana privasi dan data Anda dilindungi</string>
+    <string name="settings_version_label">Versi Aplikasi</string>
+    <string name="settings_version_sub">Versi rilis saat ini</string>
+
+    <!-- Tombol Umum -->
+    <string name="btn_cancel">Batal</string>
+    <string name="btn_terapkan">Terapkan</string>
+    <string name="btn_pilih">Pilih</string>
+    <string name="btn_buka">Buka</string>
+    <string name="cd_back">Kembali</string>
+</resources>

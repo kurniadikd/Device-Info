@@ -1,0 +1,81 @@
+package com.dan.scaffold
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.view.WindowCompat
+import com.dan.scaffold.ui.navigation.AppNavigationScaffold
+import com.dan.scaffold.ui.theme.AppColorTheme
+import com.dan.scaffold.ui.theme.AppTheme
+import com.dan.scaffold.ui.theme.LocalAppColorTheme
+import com.dan.scaffold.ui.theme.ThemeMode
+import com.dan.scaffold.util.AppPreferences
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.enableEdgeToEdge(window)
+        setContent {
+            AppThemeWrapper()
+        }
+    }
+
+    @Composable
+    private fun AppThemeWrapper() {
+        val context = LocalContext.current
+        var themeMode by rememberSaveable {
+            mutableStateOf(AppPreferences.getThemeMode(context))
+        }
+        var colorThemeValue by rememberSaveable {
+            mutableStateOf(AppPreferences.getColorThemeRaw(context))
+        }
+        val colorTheme = remember(colorThemeValue) {
+            AppColorTheme.parse(colorThemeValue.ifEmpty { null })
+        }
+
+        val isDark = when (themeMode) {
+            ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            ThemeMode.LIGHT -> false
+            ThemeMode.DARK -> true
+        }
+
+        AppTheme(
+            customSeedColor = colorTheme.seedColor,
+            darkMode = isDark,
+            paletteStyle = colorTheme.style.paletteStyle
+        ) {
+            CompositionLocalProvider(LocalAppColorTheme provides colorTheme) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    AppNavigationScaffold(
+                        themeMode = themeMode,
+                        onThemeModeChange = { mode ->
+                            themeMode = mode
+                            AppPreferences.setThemeMode(context, mode)
+                        },
+                        colorTheme = colorTheme,
+                        onColorThemeChange = { theme ->
+                            colorThemeValue = theme.serialize()
+                            AppPreferences.setColorTheme(context, theme)
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
