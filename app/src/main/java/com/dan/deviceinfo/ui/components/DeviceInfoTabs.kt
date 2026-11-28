@@ -19,6 +19,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ui.screen.AppsScreen
+import com.dan.deviceinfo.ui.screen.BatteryScreen
+import com.dan.deviceinfo.ui.screen.CameraScreen
+import com.dan.deviceinfo.ui.screen.CodecScreen
+import com.dan.deviceinfo.ui.screen.ConnectivityScreen
+import com.dan.deviceinfo.ui.screen.CpuScreen
+import com.dan.deviceinfo.ui.screen.DashboardScreen
+import com.dan.deviceinfo.ui.screen.DeviceScreen
+import com.dan.deviceinfo.ui.screen.DisplayScreen
+import com.dan.deviceinfo.ui.screen.MemoryScreen
+import com.dan.deviceinfo.ui.screen.NetworkScreen
+import com.dan.deviceinfo.ui.screen.SensorsScreen
+import com.dan.deviceinfo.ui.screen.SystemScreen
+import com.dan.deviceinfo.ui.screen.TestsScreen
+import com.dan.deviceinfo.ui.screen.ThermalScreen
 import kotlinx.coroutines.launch
 
 enum class DeviceInfoTab(@StringRes val titleRes: Int) {
@@ -73,16 +88,70 @@ fun DeviceInfoTabs(modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .weight(1f)
         ) { page ->
-            val currentTab = tabs[page]
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stringResource(currentTab.titleRes),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            when (val currentTab = tabs[page]) {
+                DeviceInfoTab.DASHBOARD -> {
+                    DashboardScreen(
+                        onNavigateToTab = { targetTab ->
+                            scope.launch { pagerState.animateScrollToPage(targetTab.ordinal) }
+                        }
+                    )
+                }
+
+                DeviceInfoTab.DEVICE -> {
+                    DeviceScreen()
+                }
+
+                DeviceInfoTab.SYSTEM -> {
+                    SystemScreen()
+                }
+
+                DeviceInfoTab.CPU -> {
+                    CpuScreen()
+                }
+
+                DeviceInfoTab.BATTERY -> {
+                    BatteryScreen()
+                }
+
+                DeviceInfoTab.NETWORK -> {
+                    NetworkScreen()
+                }
+
+                DeviceInfoTab.CONNECTIVITY -> {
+                    ConnectivityScreen()
+                }
+
+                DeviceInfoTab.DISPLAY -> {
+                    DisplayScreen()
+                }
+
+                DeviceInfoTab.MEMORY -> {
+                    MemoryScreen()
+                }
+
+                DeviceInfoTab.CAMERA -> {
+                    CameraScreen()
+                }
+
+                DeviceInfoTab.CODEC -> {
+                    CodecScreen()
+                }
+
+                DeviceInfoTab.THERMAL -> {
+                    ThermalScreen()
+                }
+
+                DeviceInfoTab.SENSORS -> {
+                    SensorsScreen()
+                }
+
+                DeviceInfoTab.APPS -> {
+                    AppsScreen()
+                }
+
+                DeviceInfoTab.TESTS -> {
+                    TestsScreen()
+                }
             }
         }
     }

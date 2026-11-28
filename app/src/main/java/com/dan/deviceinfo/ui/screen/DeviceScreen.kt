@@ -1,0 +1,253 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
+package com.dan.deviceinfo.ui.screen
+
+import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import android.telephony.TelephonyManager
+import android.telephony.euicc.EuiccManager
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+
+private data class DeviceSpecItem(
+    val label: String,
+    val value: String,
+    val isActionBanner: Boolean = false,
+    val onClick: (() -> Unit)? = null
+)
+
+private data class DeviceInfoState(
+    val deviceName: String,
+    val model: String,
+    val manufacturer: String,
+    val device: String,
+    val board: String,
+    val hardware: String,
+    val brand: String,
+    val androidId: String,
+    val fingerprint: String,
+    val deviceType: String,
+    val esimStatus: String,
+    val networkType: String,
+    val hasPhonePermission: Boolean
+)
+
+@Composable
+fun DeviceScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var permissionRefreshKey by remember { mutableIntStateOf(0) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) {
+        permissionRefreshKey++
+    }
+
+    val state = remember(permissionRefreshKey) {
+        readDeviceInfo(context)
+    }
+
+    val identityItems = listOf(
+        DeviceSpecItem("Nama Perangkat", state.deviceName),
+        DeviceSpecItem("Model", state.model),
+        DeviceSpecItem("Produsen", state.manufacturer),
+        DeviceSpecItem("Merek", state.brand)
+    )
+
+    val hardwareItems = listOf(
+        DeviceSpecItem("Perangkat", state.device),
+        DeviceSpecItem("Board", state.board),
+        DeviceSpecItem("Perangkat Keras", state.hardware),
+        DeviceSpecItem("ID Perangkat Android", state.androidId),
+        DeviceSpecItem("Sidik Jari Build", state.fingerprint)
+    )
+
+    val telephonyItems = buildList {
+        if (!state.hasPhonePermission) {
+            add(
+                DeviceSpecItem(
+                    label = "Memberikan Izin",
+                    value = "Ketuk untuk membaca jenis perangkat & jaringan",
+                    isActionBanner = true,
+                    onClick = { permissionLauncher.launch(Manifest.permission.READ_PHONE_STATE) }
+                )
+            )
+        }
+        add(DeviceSpecItem("Jenis Perangkat", state.deviceType))
+        add(DeviceSpecItem("eSIM", state.esimStatus))
+        add(DeviceSpecItem("Jenis Jaringan", state.networkType))
+    }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = ListItemDefaults.ContentPadding,
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
+    ) {
+        deviceSpecSection(context = context, title = "Identitas Perangkat", items = identityItems)
+        deviceSpecSection(context = context, title = "Hardware & Build", items = hardwareItems)
+        deviceSpecSection(context = context, title = "Telepon & Jaringan", items = telephonyItems)
+    }
+}
+
+private fun LazyListScope.deviceSpecSection(
+    context: Context,
+    title: String,
+    items: List<DeviceSpecItem>
+) {
+    item(key = "header_$title") {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(
+                PaddingValues(
+                    top = ListItemDefaults.ContentPadding.calculateTopPadding(),
+                    bottom = ListItemDefaults.SegmentedGap
+                )
+            )
+        )
+    }
+
+    itemsIndexed(
+        items = items,
+        key = { index, item -> "${title}_${index}_${item.label}" }
+    ) { index, item ->
+        val shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size)
+        val colors = if (item.isActionBanner) {
+            ListItemDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                headlineColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                supportingColor = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        } else {
+            ListItemDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            )
+        }
+
+        SegmentedListItem(
+            onClick = item.onClick ?: { copyToClipboard(context, item.label, item.value) },
+            shapes = shapes,
+            colors = colors,
+            supportingContent = { Text(item.value) },
+            content = { Text(item.label) }
+        )
+    }
+
+    item(key = "spacer_$title") {
+        Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
+    }
+}
+
+private fun copyToClipboard(context: Context, label: String, text: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
+}
+
+private fun readDeviceInfo(context: Context): DeviceInfoState {
+    val resolver = context.contentResolver
+
+    val deviceName = Settings.Global.getString(resolver, Settings.Global.DEVICE_NAME)
+        ?.takeIf { it.isNotBlank() }
+        ?: Build.MODEL
+
+    val androidId = Settings.Secure.getString(resolver, Settings.Secure.ANDROID_ID)
+        ?.takeIf { it.isNotBlank() }
+        ?: "-"
+
+    val esimStatus = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val euiccManager = context.getSystemService(EuiccManager::class.java)
+        if (euiccManager?.isEnabled == true) "Didukung" else "Tidak Didukung"
+    } else {
+        "Tidak Didukung"
+    }
+
+    val telephonyManager = context.getSystemService(TelephonyManager::class.java)
+    val hasPhonePermission = ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.READ_PHONE_STATE
+    ) == PackageManager.PERMISSION_GRANTED
+
+    val deviceType = if (hasPhonePermission && telephonyManager != null) {
+        when (telephonyManager.phoneType) {
+            TelephonyManager.PHONE_TYPE_GSM -> "GSM"
+            TelephonyManager.PHONE_TYPE_SIP -> "SIP"
+            TelephonyManager.PHONE_TYPE_NONE -> "Tidak Ada (Wi-Fi Only)"
+            else -> "Lainnya"
+        }
+    } else {
+        "Izin diperlukan"
+    }
+
+    val networkType = if (
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.READ_PHONE_STATE
+        ) == PackageManager.PERMISSION_GRANTED && telephonyManager != null
+    ) {
+        mapDataNetworkType(telephonyManager.dataNetworkType)
+    } else {
+        "Izin diperlukan"
+    }
+
+    return DeviceInfoState(
+        deviceName = deviceName,
+        model = Build.MODEL,
+        manufacturer = Build.MANUFACTURER,
+        device = Build.DEVICE,
+        board = Build.BOARD,
+        hardware = Build.HARDWARE,
+        brand = Build.BRAND,
+        androidId = androidId,
+        fingerprint = Build.FINGERPRINT,
+        deviceType = deviceType,
+        esimStatus = esimStatus,
+        networkType = networkType,
+        hasPhonePermission = hasPhonePermission
+    )
+}
+
+private fun mapDataNetworkType(type: Int): String = when (type) {
+    TelephonyManager.NETWORK_TYPE_NR -> "5G NR"
+    TelephonyManager.NETWORK_TYPE_LTE -> "4G LTE"
+    TelephonyManager.NETWORK_TYPE_IWLAN -> "Wi-Fi Calling (IWLAN)"
+    TelephonyManager.NETWORK_TYPE_HSPAP,
+    TelephonyManager.NETWORK_TYPE_HSPA,
+    TelephonyManager.NETWORK_TYPE_HSDPA,
+    TelephonyManager.NETWORK_TYPE_HSUPA,
+    TelephonyManager.NETWORK_TYPE_UMTS,
+    TelephonyManager.NETWORK_TYPE_TD_SCDMA -> "3G"
+    TelephonyManager.NETWORK_TYPE_GPRS,
+    TelephonyManager.NETWORK_TYPE_EDGE,
+    TelephonyManager.NETWORK_TYPE_GSM -> "2G"
+    TelephonyManager.NETWORK_TYPE_UNKNOWN -> "Tidak Terhubung / Tidak Diketahui"
+    else -> "Jaringan Seluler"
+}
