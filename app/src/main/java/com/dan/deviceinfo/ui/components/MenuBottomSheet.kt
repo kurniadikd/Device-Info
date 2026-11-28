@@ -3,7 +3,7 @@
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class
 )
 
-package com.dan.scaffold.ui.components
+package com.dan.deviceinfo.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -44,7 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.dan.scaffold.R
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import kotlinx.coroutines.launch
 

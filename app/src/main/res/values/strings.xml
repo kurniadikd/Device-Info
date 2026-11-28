@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">App Scaffold</string>
+    <string name="app_name">Device Info</string>
 
     <!-- Navigasi & Menu -->
     <string name="tab_home">Beranda</string>

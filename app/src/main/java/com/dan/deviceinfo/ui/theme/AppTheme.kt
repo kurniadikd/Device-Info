@@ -1,6 +1,6 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 
-package com.dan.scaffold.ui.theme
+package com.dan.deviceinfo.ui.theme
 
 import android.app.UiModeManager
 import android.content.Context

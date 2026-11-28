@@ -1,4 +1,4 @@
-package com.dan.scaffold.util
+package com.dan.deviceinfo.util
 
 import android.app.LocaleConfig
 import android.app.LocaleManager

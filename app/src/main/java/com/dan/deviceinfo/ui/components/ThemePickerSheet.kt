@@ -3,7 +3,7 @@
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class
 )
 
-package com.dan.scaffold.ui.components
+package com.dan.deviceinfo.ui.components
 
 import android.os.Build
 import android.widget.Toast
@@ -77,10 +77,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.dan.scaffold.R
-import com.dan.scaffold.ui.theme.AppColorTheme
-import com.dan.scaffold.ui.theme.M3ColorStyle
-import com.dan.scaffold.ui.theme.ThemeMode
+import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ui.theme.AppColorTheme
+import com.dan.deviceinfo.ui.theme.M3ColorStyle
+import com.dan.deviceinfo.ui.theme.ThemeMode
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.hct.Hct
 import com.materialkolor.material3.dynamicColorScheme

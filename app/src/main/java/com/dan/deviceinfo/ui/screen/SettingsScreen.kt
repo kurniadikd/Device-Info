@@ -3,7 +3,7 @@
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class
 )
 
-package com.dan.scaffold.ui.screen
+package com.dan.deviceinfo.ui.screen
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
@@ -50,13 +50,13 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.dan.scaffold.BuildConfig
-import com.dan.scaffold.R
-import com.dan.scaffold.ui.components.LanguagePickerSheet
-import com.dan.scaffold.ui.theme.AppColorTheme
-import com.dan.scaffold.ui.theme.ThemeMode
-import com.dan.scaffold.util.AppLanguageManager
-import com.dan.scaffold.util.AppPreferences
+import com.dan.deviceinfo.BuildConfig
+import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ui.components.LanguagePickerSheet
+import com.dan.deviceinfo.ui.theme.AppColorTheme
+import com.dan.deviceinfo.ui.theme.ThemeMode
+import com.dan.deviceinfo.util.AppLanguageManager
+import com.dan.deviceinfo.util.AppPreferences
 import dev.vicart.compose.material.symbols.MaterialSymbol
 
 /**

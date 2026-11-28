@@ -1,4 +1,4 @@
-package com.dan.scaffold
+package com.dan.deviceinfo
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -17,12 +17,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
-import com.dan.scaffold.ui.navigation.AppNavigationScaffold
-import com.dan.scaffold.ui.theme.AppColorTheme
-import com.dan.scaffold.ui.theme.AppTheme
-import com.dan.scaffold.ui.theme.LocalAppColorTheme
-import com.dan.scaffold.ui.theme.ThemeMode
-import com.dan.scaffold.util.AppPreferences
+import com.dan.deviceinfo.ui.navigation.AppNavigationScaffold
+import com.dan.deviceinfo.ui.theme.AppColorTheme
+import com.dan.deviceinfo.ui.theme.AppTheme
+import com.dan.deviceinfo.ui.theme.LocalAppColorTheme
+import com.dan.deviceinfo.ui.theme.ThemeMode
+import com.dan.deviceinfo.util.AppPreferences
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

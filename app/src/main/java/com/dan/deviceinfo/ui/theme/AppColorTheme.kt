@@ -1,11 +1,11 @@
-package com.dan.scaffold.ui.theme
+package com.dan.deviceinfo.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import com.dan.scaffold.R
+import com.dan.deviceinfo.R
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.hct.Hct

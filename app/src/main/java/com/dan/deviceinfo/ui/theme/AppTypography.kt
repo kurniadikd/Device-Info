@@ -1,11 +1,11 @@
-package com.dan.scaffold.ui.theme
+package com.dan.deviceinfo.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import com.dan.scaffold.R
+import com.dan.deviceinfo.R
 
 /**
  * Google Sans Flex Font Family (Rounded 100)

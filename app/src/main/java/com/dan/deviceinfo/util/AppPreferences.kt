@@ -1,9 +1,9 @@
-package com.dan.scaffold.util
+package com.dan.deviceinfo.util
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.dan.scaffold.ui.theme.AppColorTheme
-import com.dan.scaffold.ui.theme.ThemeMode
+import com.dan.deviceinfo.ui.theme.AppColorTheme
+import com.dan.deviceinfo.ui.theme.ThemeMode
 
 /**
  * Pengelola SharedPreferences terpusat untuk tema, mode gelap, dan preferensi dasar aplikasi.

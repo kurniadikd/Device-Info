@@ -1,4 +1,4 @@
-package com.dan.scaffold.ui.components
+package com.dan.deviceinfo.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,8 +31,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.dan.scaffold.R
-import com.dan.scaffold.util.AppLanguageManager
+import com.dan.deviceinfo.R
+import com.dan.deviceinfo.util.AppLanguageManager
 import dev.vicart.compose.material.symbols.MaterialSymbol
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.dan.scaffold"
+    namespace = "com.dan.deviceinfo"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -13,7 +13,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.dan.scaffold"
+        applicationId = "com.dan.deviceinfo"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
