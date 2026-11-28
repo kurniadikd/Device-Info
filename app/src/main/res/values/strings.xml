@@ -2,9 +2,21 @@
     <string name="app_name">Device Info</string>
 
     <!-- Navigasi & Menu -->
-    <string name="tab_home">Beranda</string>
-    <string name="tab_explore">Jelajah</string>
-    <string name="tab_tools">Alat</string>
+    <string name="tab_dashboard">Dasbor</string>
+    <string name="tab_device">Perangkat</string>
+    <string name="tab_system">Sistem</string>
+    <string name="tab_cpu">CPU</string>
+    <string name="tab_battery">Baterai</string>
+    <string name="tab_network">Jaringan</string>
+    <string name="tab_connectivity">Konektivitas</string>
+    <string name="tab_display">Tampilan</string>
+    <string name="tab_memory">Memori</string>
+    <string name="tab_camera">Kamera</string>
+    <string name="tab_codec">Codec</string>
+    <string name="tab_thermal">Panas</string>
+    <string name="tab_sensors">Sensor</string>
+    <string name="tab_apps">Aplikasi</string>
+    <string name="tab_tests">Tes</string>
     <string name="menu_title">Menu</string>
     <string name="menu_settings">Pengaturan</string>
     <string name="menu_quick_action">Aksi Cepat (Dummy)</string>

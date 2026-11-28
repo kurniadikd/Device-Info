@@ -46,6 +46,7 @@ import com.dan.deviceinfo.ui.screen.SettingsScreen
 import com.dan.deviceinfo.ui.theme.AppColorTheme
 import com.dan.deviceinfo.ui.theme.ThemeMode
 import dev.vicart.compose.material.symbols.MaterialSymbol
+import com.dan.deviceinfo.ui.navigation.DeviceInfoTabs
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -125,13 +126,9 @@ fun AppNavigationScaffold(
                     )
                 }
             ) { innerPadding ->
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                ) {
-                    // Empty content - just blank screen
-                }
+                DeviceInfoTabs(
+                    modifier = Modifier.padding(innerPadding)
+                )
             }
         }
 
