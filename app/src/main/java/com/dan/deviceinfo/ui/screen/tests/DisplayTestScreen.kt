@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
@@ -92,15 +91,6 @@ fun DisplayTestScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item(span = { GridItemSpan(2) }) {
-                Text(
-                    text = "Pilih bagian yang ingin diperiksa. Setiap tes terbuka dalam layar penuh; ketuk untuk melanjutkan.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 4.dp)
-                )
-            }
-
             items(DisplayPattern.entries, key = { it.name }) { pattern ->
                 val isChecked = checkedPatterns[pattern] == true
                 ElevatedCard(
@@ -127,7 +117,7 @@ fun DisplayTestScreen(
                             isPreview = true,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(84.dp)
+                                .height(150.dp)
                                 .clip(MaterialTheme.shapes.medium)
                         )
                         Text(
