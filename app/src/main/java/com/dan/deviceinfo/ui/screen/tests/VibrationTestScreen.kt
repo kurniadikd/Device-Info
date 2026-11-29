@@ -1,0 +1,158 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
+package com.dan.deviceinfo.ui.screen.tests
+
+import android.os.VibrationEffect
+import android.os.Vibrator
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import dev.vicart.compose.material.symbols.MaterialSymbol
+
+private enum class VibrationMode(val label: String) {
+    PULSE("Denyut"),
+    STEADY("Stabil")
+}
+
+@Composable
+fun VibrationTestScreen(
+    onBack: () -> Unit,
+    onFail: () -> Unit,
+    onPass: () -> Unit
+) {
+    val context = LocalContext.current
+    val vibrator = remember { context.getSystemService(Vibrator::class.java) }
+    val hasVibrator = remember(vibrator) { vibrator?.hasVibrator() == true }
+
+    var isVibrating by remember { mutableStateOf(hasVibrator) }
+    var mode by remember { mutableStateOf(VibrationMode.PULSE) }
+
+    LaunchedEffect(hasVibrator, isVibrating, mode) {
+        if (!hasVibrator) return@LaunchedEffect
+        if (isVibrating) {
+            val pattern = when (mode) {
+                VibrationMode.PULSE -> longArrayOf(0L, 350L, 250L)
+                VibrationMode.STEADY -> longArrayOf(0L, 1000L)
+            }
+            runCatching {
+                vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
+            }
+        } else {
+            runCatching { vibrator?.cancel() }
+        }
+    }
+
+    DisposableEffect(vibrator) {
+        onDispose {
+            runCatching { vibrator?.cancel() }
+        }
+    }
+
+    TestDetailScaffold(
+        title = "Getaran",
+        promptText = if (hasVibrator) {
+            "Apakah Anda merasakan telepon bergetar?"
+        } else {
+            "Perangkat ini tidak memiliki motor getar."
+        },
+        isPassEnabled = hasVibrator,
+        onBack = onBack,
+        onFail = onFail,
+        onPass = onPass
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Surface(
+                color = if (isVibrating) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHighest
+                },
+                shape = MaterialShapes.Circle.toShape(),
+                modifier = Modifier
+                    .size(136.dp)
+                    .clickable(enabled = hasVibrator) {
+                        isVibrating = !isVibrating
+                    }
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    MaterialSymbol.Outlined.Rounded(
+                        icon = "vibration",
+                        size = 56.dp,
+                        tint = if (isVibrating) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
+            }
+
+            Text(
+                text = when {
+                    !hasVibrator -> "Getaran tidak tersedia"
+                    isVibrating -> "Bergetar"
+                    else -> "Getaran berhenti"
+                },
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(top = 24.dp)
+            )
+
+            Text(
+                text = "Ketuk untuk menghentikan lalu memulai getaran kembali",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 6.dp)
+            )
+
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier.padding(top = 20.dp)
+            ) {
+                VibrationMode.entries.forEachIndexed { index, option ->
+                    SegmentedButton(
+                        selected = mode == option,
+                        onClick = {
+                            mode = option
+                            if (hasVibrator) isVibrating = true
+                        },
+                        shape = SegmentedButtonDefaults.itemShape(
+                            index = index,
+                            count = VibrationMode.entries.size
+                        ),
+                        label = { Text(option.label) }
+                    )
+                }
+            }
+        }
+    }
+}

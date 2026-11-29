@@ -9,6 +9,7 @@ import android.graphics.ImageFormat
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.hardware.camera2.CameraMetadata
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import java.util.Locale
-import kotlin.math.roundToInt
 
 private data class CameraSpecItem(
     val label: String,
@@ -70,7 +70,7 @@ fun CameraScreen(modifier: Modifier = Modifier) {
     ) {
         item(key = "header_selector") {
             Text(
-                text = "Pilih Kamera",
+                text = "Pilih Kamera (${cameras.size} Terdeteksi)",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(
@@ -122,7 +122,7 @@ fun CameraScreen(modifier: Modifier = Modifier) {
         if (selectedCamera != null) {
             cameraSpecSection(
                 context = context,
-                title = "Lensa & Sensor",
+                title = "Lensa & Sensor (ID ${selectedCamera.id})",
                 items = selectedCamera.lensSensorItems
             )
             cameraSpecSection(
@@ -191,18 +191,52 @@ private fun copyCameraValue(context: Context, label: String, text: String) {
 
 private fun readAllCameras(context: Context): List<CameraDeviceInfo> {
     val manager = context.getSystemService(CameraManager::class.java) ?: return emptyList()
-    return runCatching {
-        manager.cameraIdList.mapNotNull { id ->
+    val logicalIds = runCatching { manager.cameraIdList.toList() }.getOrDefault(emptyList())
+
+    val discoveredIds = linkedMapOf<String, Boolean>()
+    for (id in logicalIds) {
+        discoveredIds[id] = true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             runCatching {
                 val chars = manager.getCameraCharacteristics(id)
-                parseCameraCharacteristics(id, chars)
-            }.getOrNull()
+                for (physicalId in chars.physicalCameraIds) {
+                    discoveredIds.putIfAbsent(physicalId, false)
+                }
+            }
         }
-    }.getOrDefault(emptyList())
+    }
+
+    for (probeId in 0..15) {
+        val id = probeId.toString()
+        if (!discoveredIds.containsKey(id)) {
+            val exists = runCatching { manager.getCameraCharacteristics(id) }.isSuccess
+            if (exists) discoveredIds[id] = false
+        }
+    }
+
+    val seenSignatures = HashSet<String>()
+    return discoveredIds.entries.mapNotNull { (id, isLogical) ->
+        runCatching {
+            val chars = manager.getCameraCharacteristics(id)
+            val facing = chars.get(CameraCharacteristics.LENS_FACING)
+            val focal = chars.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)?.firstOrNull()
+            val aperture = chars.get(CameraCharacteristics.LENS_INFO_AVAILABLE_APERTURES)?.firstOrNull()
+            val arraySize = chars.get(CameraCharacteristics.SENSOR_INFO_PIXEL_ARRAY_SIZE)
+            val signature = "$facing|$focal|$aperture|${arraySize?.width}x${arraySize?.height}"
+
+            if (!isLogical && !seenSignatures.add(signature)) {
+                null
+            } else {
+                seenSignatures.add(signature)
+                parseCameraCharacteristics(id, isLogical, chars)
+            }
+        }.getOrNull()
+    }
 }
 
 private fun parseCameraCharacteristics(
     id: String,
+    isLogical: Boolean,
     chars: CameraCharacteristics
 ): CameraDeviceInfo {
     val facing = when (chars.get(CameraCharacteristics.LENS_FACING)) {
@@ -212,13 +246,24 @@ private fun parseCameraCharacteristics(
         else -> "Lainnya"
     }
 
+    val streamMap = chars.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+    val outputSizes = streamMap?.getOutputSizes(ImageFormat.JPEG)
+        ?.sortedByDescending { it.width * it.height }
+        .orEmpty()
+
     val pixelArray = chars.get(CameraCharacteristics.SENSOR_INFO_PIXEL_ARRAY_SIZE)
-    val mpValue = if (pixelArray != null) {
-        ((pixelArray.width * pixelArray.height) / 1_000_000.0).roundToInt()
+    val maxJpegSize = outputSizes.firstOrNull()
+    val primaryWidth = maxJpegSize?.width ?: pixelArray?.width ?: 0
+    val primaryHeight = maxJpegSize?.height ?: pixelArray?.height ?: 0
+
+    val mpDouble = (primaryWidth.toLong() * primaryHeight.toLong()) / 1_000_000.0
+    val mpLabel = if (mpDouble >= 10.0) {
+        String.format(Locale.US, "%.0f MP", mpDouble)
     } else {
-        0
+        String.format(Locale.US, "%.1f MP", mpDouble)
     }
-    val resolutionText = if (pixelArray != null) {
+
+    val arrayResolutionText = if (pixelArray != null) {
         "${pixelArray.width} x ${pixelArray.height}"
     } else {
         "-"
@@ -246,6 +291,21 @@ private fun parseCameraCharacteristics(
         "Tidak Didukung"
     }
 
+    val eisModes = chars.get(CameraCharacteristics.CONTROL_AVAILABLE_VIDEO_STABILIZATION_MODES)
+    val eisText = if (eisModes != null && eisModes.any { it != CameraMetadata.CONTROL_VIDEO_STABILIZATION_MODE_OFF }) {
+        "Didukung"
+    } else {
+        "Tidak Didukung"
+    }
+
+    val isoRange = chars.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE)
+        ?.let { "${it.lower} - ${it.upper}" }
+        ?: "-"
+
+    val exposureRange = chars.get(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE)
+        ?.let { "${it.lower} ns - ${it.upper / 1_000_000} ms" }
+        ?: "-"
+
     val flashAvailable = if (chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true) "Ya" else "Tidak"
     val maxZoom = chars.get(CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM)
         ?.let { String.format(Locale.US, "%.1fx", it) }
@@ -260,15 +320,26 @@ private fun parseCameraCharacteristics(
         else -> "-"
     }
 
+    val physicalChildren = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        chars.physicalCameraIds.joinToString(", ").ifEmpty { "-" }
+    } else {
+        "-"
+    }
+
     val lensSensorItems = listOf(
         CameraSpecItem("Penempatan Lensa", facing),
+        CameraSpecItem("Tipe Kamera", if (isLogical) "Logis (Utama)" else "Fisik (Tambahan)"),
+        CameraSpecItem("ID Fisik Terkait", physicalChildren),
         CameraSpecItem("Bukaan (Aperture)", apertures),
         CameraSpecItem("Panjang Fokal", focalLengths),
+        CameraSpecItem("Rentang ISO", isoRange),
+        CameraSpecItem("Rentang Eksposur", exposureRange),
         CameraSpecItem("Stabilisasi Optik (OIS)", oisText),
+        CameraSpecItem("Stabilisasi Video (EIS)", eisText),
         CameraSpecItem("Flash Tersedia", flashAvailable),
         CameraSpecItem("Zoom Digital Maksimal", maxZoom),
         CameraSpecItem("Ukuran Sensor", sensorSizeText),
-        CameraSpecItem("Ukuran Array Piksel", resolutionText),
+        CameraSpecItem("Ukuran Array Piksel", arrayResolutionText),
         CameraSpecItem("Filter Warna (CFA)", cfa),
         CameraSpecItem("Orientasi Sensor", orientation)
     )
@@ -303,24 +374,21 @@ private fun parseCameraCharacteristics(
         CameraSpecItem("Kemampuan Kamera", capabilities)
     )
 
-    val streamMap = chars.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
-    val outputSizes = streamMap?.getOutputSizes(ImageFormat.JPEG)
-        ?.sortedByDescending { it.width * it.height }
-        ?.map { size ->
-            CameraSpecItem(
-                label = "${size.width} x ${size.height}",
-                value = String.format(Locale.US, "%.1f MP", (size.width * size.height) / 1_000_000.0)
-            )
-        }
-        ?: emptyList()
+    val resolutionItems = outputSizes.map { size ->
+        CameraSpecItem(
+            label = "${size.width} x ${size.height}",
+            value = String.format(Locale.US, "%.1f MP", (size.width * size.height) / 1_000_000.0)
+        )
+    }
 
+    val roleLabel = if (isLogical) "Utama" else "Fisik"
     return CameraDeviceInfo(
         id = id,
-        title = "$mpValue MP - $facing",
-        subtitle = "ID $id • $resolutionText • $apertures",
+        title = "$mpLabel - $facing ($roleLabel • ID $id)",
+        subtitle = "$focalLengths • $apertures • $arrayResolutionText",
         lensSensorItems = lensSensorItems,
         capabilityItems = capabilityItems,
-        resolutionItems = outputSizes
+        resolutionItems = resolutionItems
     )
 }
 

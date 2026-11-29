@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import com.dan.deviceinfo.ui.components.AppDetailBottomSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -57,7 +58,8 @@ private enum class AppFilter(val label: String) {
     ALL("Semua")
 }
 
-private data class InstalledAppEntry(
+// Dibuat public agar dapat diakses oleh AppDetailBottomSheet
+data class InstalledAppEntry(
     val name: String,
     val packageName: String,
     val version: String,
@@ -76,6 +78,7 @@ fun AppsScreen(modifier: Modifier = Modifier) {
     var allApps by remember { mutableStateOf<List<InstalledAppEntry>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     var selectedFilter by rememberSaveable { mutableStateOf(AppFilter.USER) }
+    var selectedApp by remember { mutableStateOf<InstalledAppEntry?>(null) }
 
     LaunchedEffect(Unit) {
         allApps = withContext(Dispatchers.IO) { readInstalledApps(context) }
@@ -94,104 +97,115 @@ fun AppsScreen(modifier: Modifier = Modifier) {
         containerColor = MaterialTheme.colorScheme.surfaceContainer
     )
 
-    Column(modifier = modifier.fillMaxSize()) {
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(ListItemDefaults.ContentPadding)
-        ) {
-            AppFilter.entries.forEachIndexed { index, filter ->
-                SegmentedButton(
-                    selected = selectedFilter == filter,
-                    onClick = { selectedFilter = filter },
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = index,
-                        count = AppFilter.entries.size
-                    ),
-                    label = { Text(filter.label) }
-                )
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(ListItemDefaults.ContentPadding)
+            ) {
+                AppFilter.entries.forEachIndexed { index, filter ->
+                    SegmentedButton(
+                        selected = selectedFilter == filter,
+                        onClick = { selectedFilter = filter },
+                        shape = SegmentedButtonDefaults.itemShape(
+                            index = index,
+                            count = AppFilter.entries.size
+                        ),
+                        label = { Text(filter.label) }
+                    )
+                }
+            }
+
+            if (isLoading) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentPadding = ListItemDefaults.ContentPadding,
+                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
+                ) {
+                    item(key = "header_count") {
+                        Text(
+                            text = "${selectedFilter.label} (${filteredApps.size})",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(
+                                PaddingValues(bottom = ListItemDefaults.SegmentedGap)
+                            )
+                        )
+                    }
+
+                    itemsIndexed(
+                        items = filteredApps,
+                        key = { _, app -> app.packageName }
+                    ) { index, app ->
+                        val appIcon by produceState<ImageBitmap?>(
+                            initialValue = null,
+                            key1 = app.packageName
+                        ) {
+                            value = withContext(Dispatchers.IO) {
+                                runCatching {
+                                    context.packageManager
+                                        .getApplicationIcon(app.packageName)
+                                        .toBitmap(width = 96, height = 96)
+                                        .asImageBitmap()
+                                }.getOrNull()
+                            }
+                        }
+
+                        SegmentedListItem(
+                            onClick = { selectedApp = app },
+                            onLongClick = { copyAppValue(context, app.name, app.fullCopyText) },
+                            shapes = ListItemDefaults.segmentedShapes(
+                                index = index,
+                                count = filteredApps.size
+                            ),
+                            colors = itemColors,
+                            leadingContent = {
+                                val icon = appIcon
+                                if (icon != null) {
+                                    Image(
+                                        bitmap = icon,
+                                        contentDescription = app.name,
+                                        modifier = Modifier.size(40.dp)
+                                    )
+                                } else {
+                                    Spacer(modifier = Modifier.size(40.dp))
+                                }
+                            },
+                            supportingContent = {
+                                Text("${app.packageName}\nVersi: ${app.version} • API ${app.targetSdk}")
+                            },
+                            trailingContent = {
+                                Text(
+                                    text = app.sizeText,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            },
+                            content = { Text(app.name) }
+                        )
+                    }
+                }
             }
         }
 
-        if (isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentPadding = ListItemDefaults.ContentPadding,
-                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
-            ) {
-                item(key = "header_count") {
-                    Text(
-                        text = "${selectedFilter.label} (${filteredApps.size})",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(
-                            PaddingValues(bottom = ListItemDefaults.SegmentedGap)
-                        )
-                    )
-                }
-
-                itemsIndexed(
-                    items = filteredApps,
-                    key = { _, app -> app.packageName }
-                ) { index, app ->
-                    val appIcon by produceState<ImageBitmap?>(
-                        initialValue = null,
-                        key1 = app.packageName
-                    ) {
-                        value = withContext(Dispatchers.IO) {
-                            runCatching {
-                                context.packageManager
-                                    .getApplicationIcon(app.packageName)
-                                    .toBitmap(width = 96, height = 96)
-                                    .asImageBitmap()
-                            }.getOrNull()
-                        }
-                    }
-
-                    SegmentedListItem(
-                        onClick = { copyAppValue(context, app.name, app.fullCopyText) },
-                        shapes = ListItemDefaults.segmentedShapes(
-                            index = index,
-                            count = filteredApps.size
-                        ),
-                        colors = itemColors,
-                        leadingContent = {
-                            val icon = appIcon
-                            if (icon != null) {
-                                Image(
-                                    bitmap = icon,
-                                    contentDescription = app.name,
-                                    modifier = Modifier.size(40.dp)
-                                )
-                            } else {
-                                Spacer(modifier = Modifier.size(40.dp))
-                            }
-                        },
-                        supportingContent = {
-                            Text("${app.packageName}\nVersi: ${app.version} • API ${app.targetSdk}")
-                        },
-                        trailingContent = {
-                            Text(
-                                text = app.sizeText,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        },
-                        content = { Text(app.name) }
-                    )
-                }
-            }
+        // 4. MUNCULKAN BOTTOM SHEET KETIKA SALAH SATU APLIKASI DIKETUK
+        selectedApp?.let { targetApp ->
+            AppDetailBottomSheet(
+                app = targetApp,
+                onDismiss = { selectedApp = null }
+            )
         }
     }
 }

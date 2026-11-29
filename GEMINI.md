@@ -20,5 +20,5 @@ jangan cek pake timer, pake triger saja
 
 adb connect redmi-note-12-pro:5555
 adb -s redmi-note-12-pro:5555 install --fastdeploy -r app/build/outputs/apk/debug/app-debug.apk
-adb -s redmi-note-12-pro:5555 shell am start -n com.dan.gallery/com.dan.deviceinfo.MainActivity
+adb -s redmi-note-12-pro:5555 shell am start -n com.dan.deviceinfo/com.dan.deviceinfo.MainActivity
 

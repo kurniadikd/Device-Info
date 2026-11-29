@@ -54,6 +54,12 @@ private data class GpuInfo(
     val version: String
 )
 
+private data class CpuLiveState(
+    val coreFreqs: List<CpuSpecItem> = emptyList(),
+    val gpuLoad: String = "-",
+    val gpuClock: String = "-"
+)
+
 @Composable
 fun CpuScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -62,9 +68,7 @@ fun CpuScreen(modifier: Modifier = Modifier) {
     var gpuInfo by remember {
         mutableStateOf(GpuInfo(renderer = "-", vendor = "-", version = "-"))
     }
-    var liveCoreFreqs by remember {
-        mutableStateOf(readLiveCoreFrequencies(staticInfo.coreCount))
-    }
+    var liveState by remember { mutableStateOf(CpuLiveState()) }
 
     LaunchedEffect(Unit) {
         gpuInfo = withContext(Dispatchers.Default) { readGpuInfo() }
@@ -72,23 +76,25 @@ fun CpuScreen(modifier: Modifier = Modifier) {
 
     LaunchedEffect(staticInfo.coreCount) {
         while (true) {
-            liveCoreFreqs = withContext(Dispatchers.IO) {
-                readLiveCoreFrequencies(staticInfo.coreCount)
+            liveState = withContext(Dispatchers.IO) {
+                readCpuLiveState(staticInfo.coreCount)
             }
             delay(1000L)
         }
     }
 
-    val gpuItems = remember(gpuInfo) {
+    val gpuItems = remember(gpuInfo, liveState.gpuLoad, liveState.gpuClock) {
         listOf(
             CpuSpecItem("GPU Renderer", gpuInfo.renderer),
             CpuSpecItem("Vendor GPU", gpuInfo.vendor),
-            CpuSpecItem("Versi GPU", gpuInfo.version)
+            CpuSpecItem("Versi GPU", gpuInfo.version),
+            CpuSpecItem("Beban GPU (Load)", liveState.gpuLoad),
+            CpuSpecItem("Frekuensi GPU", liveState.gpuClock)
         )
     }
 
-    val frequencyItems = remember(staticInfo.frequencyRangeItems, liveCoreFreqs) {
-        staticInfo.frequencyRangeItems + liveCoreFreqs
+    val frequencyItems = remember(staticInfo.frequencyRangeItems, liveState.coreFreqs) {
+        staticInfo.frequencyRangeItems + liveState.coreFreqs
     }
 
     LazyColumn(
@@ -96,7 +102,7 @@ fun CpuScreen(modifier: Modifier = Modifier) {
         contentPadding = ListItemDefaults.ContentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
-        cpuSpecSection(context = context, title = "Prosesor & Arsitektur", items = staticInfo.processorItems)
+        cpuSpecSection(context = context, title = "Prosesor & Topologi", items = staticInfo.processorItems)
         cpuSpecSection(context = context, title = "Frekuensi CPU", items = frequencyItems)
         cpuSpecSection(context = context, title = "Grafis (GPU)", items = gpuItems)
     }
@@ -162,16 +168,17 @@ private fun readCpuStaticInfo(): CpuStaticInfo {
         null
     }
 
-    val cpuInfoMap = readProcCpuInfo()
+    val (globalCpuInfo, perCoreCpuInfo) = readDetailedProcCpuInfo()
     val processorName = socLabel
-        ?: cpuInfoMap["Hardware"]
-        ?: cpuInfoMap["model name"]
+        ?: globalCpuInfo["Hardware"]
+        ?: globalCpuInfo["model name"]
         ?: Build.HARDWARE
 
-    val cpuHardware = cpuInfoMap["Hardware"] ?: Build.HARDWARE
+    val cpuHardware = globalCpuInfo["Hardware"] ?: Build.HARDWARE
     val abis = Build.SUPPORTED_ABIS.joinToString(", ").ifBlank { "-" }
     val cpuType = if (Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()) "64 Bit" else "32 Bit"
     val governor = readSysFile("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor") ?: "-"
+    val features = globalCpuInfo["Features"] ?: "-"
 
     val coreFreqRanges = (0 until coreCount).map { core ->
         val minKHz = readSysFile("/sys/devices/system/cpu/cpu$core/cpufreq/cpuinfo_min_freq")?.toLongOrNull()
@@ -179,38 +186,69 @@ private fun readCpuStaticInfo(): CpuStaticInfo {
         Triple(core, minKHz, maxKHz)
     }
 
-    val architectureSummary = coreFreqRanges
-        .mapNotNull { it.third }
-        .groupingBy { it }
-        .eachCount()
-        .entries
-        .sortedByDescending { it.key }
-        .joinToString("\n") { (maxKHz, count) ->
-            val ghz = maxKHz / 1_000_000.0
-            String.format(Locale.US, "%d x %.2f GHz", count, ghz)
-        }
-        .ifBlank { "$coreCount Core" }
+    val minGlobalKHz = coreFreqRanges.mapNotNull { it.second }.minOrNull()
+    val maxGlobalKHz = coreFreqRanges.mapNotNull { it.third }.maxOrNull()
+    val globalClockRange = if (minGlobalKHz != null && maxGlobalKHz != null) {
+        String.format(Locale.US, "%d MHz - %.2f GHz", minGlobalKHz / 1000, maxGlobalKHz / 1_000_000.0)
+    } else {
+        "-"
+    }
 
-    val clusterRanges = coreFreqRanges
+    val clusterGroups = coreFreqRanges
         .filter { it.second != null && it.third != null }
         .groupBy { it.second!! to it.third!! }
         .entries
         .sortedByDescending { it.key.second }
-        .mapIndexed { idx, (range, cores) ->
-            CpuSpecItem(
-                label = "Rentang Cluster ${idx + 1} (${cores.size} Core)",
-                value = "${range.first / 1000} MHz - ${range.second / 1000} MHz"
-            )
+
+    val bigLittleLabel = if (clusterGroups.size > 1) {
+        "HMP (${clusterGroups.size} cluster)"
+    } else {
+        "SMP (1 cluster)"
+    }
+
+    val topologyLines = (0 until coreCount).map { core ->
+        val coreMeta = perCoreCpuInfo[core].orEmpty()
+        val implementer = coreMeta["CPU implementer"] ?: ""
+        val part = coreMeta["CPU part"] ?: ""
+        val maxKHz = coreFreqRanges.getOrNull(core)?.third ?: 0L
+        Triple(implementer, part, maxKHz)
+    }.groupingBy { it }
+        .eachCount()
+        .entries
+        .sortedBy { it.key.third }
+        .joinToString("\n") { (key, count) ->
+            val (imp, part, maxKHz) = key
+            val vendorName = mapCpuImplementer(imp)
+            val partLabel = mapCpuPartName(imp, part)
+            val freqLabel = if (maxKHz > 0L) String.format(Locale.US, "@ %.2f GHz", maxKHz / 1_000_000.0) else ""
+            "${count}x $vendorName $partLabel $freqLabel".trim()
         }
+        .ifBlank { "$coreCount Core" }
+
+    val firstCoreMeta = perCoreCpuInfo[0].orEmpty()
+    val variant = firstCoreMeta["CPU variant"]?.removePrefix("0x")?.toIntOrNull(16)
+    val revision = firstCoreMeta["CPU revision"]?.toIntOrNull()
+    val revisionText = if (variant != null && revision != null) "r${variant}p${revision}" else "-"
+
+    val clusterRanges = clusterGroups.mapIndexed { idx, (range, cores) ->
+        CpuSpecItem(
+            label = "Rentang Cluster ${idx + 1} (${cores.size} Core)",
+            value = "${range.first / 1000} MHz - ${range.second / 1000} MHz"
+        )
+    }
 
     val processorItems = listOf(
         CpuSpecItem("Prosesor", processorName),
-        CpuSpecItem("Arsitektur CPU", architectureSummary),
+        CpuSpecItem("Core", coreCount.toString()),
+        CpuSpecItem("big.LITTLE", bigLittleLabel),
+        CpuSpecItem("Topologi", topologyLines),
+        CpuSpecItem("Revisi", revisionText),
+        CpuSpecItem("Rentang Clock", globalClockRange),
         CpuSpecItem("ABI yang Didukung", abis),
         CpuSpecItem("Perangkat Keras CPU", cpuHardware),
         CpuSpecItem("Jenis CPU", cpuType),
         CpuSpecItem("CPU Governor", governor),
-        CpuSpecItem("Core", coreCount.toString())
+        CpuSpecItem("Fitur / Instruksi CPU", features)
     )
 
     return CpuStaticInfo(
@@ -220,32 +258,98 @@ private fun readCpuStaticInfo(): CpuStaticInfo {
     )
 }
 
-private fun readLiveCoreFrequencies(coreCount: Int): List<CpuSpecItem> =
-    (0 until coreCount).map { core ->
+private fun readCpuLiveState(coreCount: Int): CpuLiveState {
+    val coreFreqs = (0 until coreCount).map { core ->
         val curKHz = readSysFile("/sys/devices/system/cpu/cpu$core/cpufreq/scaling_cur_freq")?.toLongOrNull()
         val display = if (curKHz != null) "${curKHz / 1000} MHz" else "Idle / Tidak Tersedia"
         CpuSpecItem("Frekuensi Core $core", display)
     }
+
+    val gpuLoadRaw = readSysFile("/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage")
+    val gpuLoad = gpuLoadRaw?.replace("%", "")?.trim()?.let { "$it %" } ?: "-"
+
+    val gpuFreqHz = readSysFile("/sys/class/kgsl/kgsl-3d0/devfreq/cur_freq")?.toLongOrNull()
+        ?: readSysFile("/sys/class/kgsl/kgsl-3d0/clock_mhz")?.toLongOrNull()?.times(1_000_000L)
+    val gpuClock = if (gpuFreqHz != null && gpuFreqHz > 0L) {
+        "${gpuFreqHz / 1_000_000L} MHz"
+    } else {
+        "-"
+    }
+
+    return CpuLiveState(
+        coreFreqs = coreFreqs,
+        gpuLoad = gpuLoad,
+        gpuClock = gpuClock
+    )
+}
 
 private fun readSysFile(path: String): String? = runCatching {
     val file = File(path)
     if (file.exists() && file.canRead()) file.readText().trim().ifEmpty { null } else null
 }.getOrNull()
 
-private fun readProcCpuInfo(): Map<String, String> = runCatching {
-    val result = mutableMapOf<String, String>()
+private fun readDetailedProcCpuInfo(): Pair<Map<String, String>, Map<Int, Map<String, String>>> = runCatching {
+    val global = mutableMapOf<String, String>()
+    val perCore = mutableMapOf<Int, MutableMap<String, String>>()
+    var currentCore = -1
+
     File("/proc/cpuinfo").forEachLine { line ->
         val parts = line.split(":", limit = 2)
         if (parts.size == 2) {
             val key = parts[0].trim()
             val value = parts[1].trim()
-            if (key.isNotEmpty() && value.isNotEmpty() && !result.containsKey(key)) {
-                result[key] = value
+            if (key == "processor") {
+                currentCore = value.toIntOrNull() ?: -1
+                if (currentCore >= 0) perCore.putIfAbsent(currentCore, mutableMapOf())
+            } else {
+                if (currentCore >= 0) {
+                    perCore[currentCore]?.put(key, value)
+                }
+                if (key.isNotEmpty() && value.isNotEmpty() && !global.containsKey(key)) {
+                    global[key] = value
+                }
             }
         }
     }
-    result
-}.getOrDefault(emptyMap())
+    global to perCore
+}.getOrDefault(emptyMap<String, String>() to emptyMap())
+
+private fun mapCpuImplementer(hex: String): String = when (hex.lowercase(Locale.US)) {
+    "0x41" -> "ARM"
+    "0x51" -> "Qualcomm"
+    "0x53" -> "Samsung"
+    "0x48" -> "HiSilicon"
+    "0x61" -> "Apple"
+    else -> hex.ifEmpty { "Unknown" }
+}
+
+private fun mapCpuPartName(implementer: String, part: String): String {
+    val p = part.lowercase(Locale.US)
+    if (implementer.equals("0x41", ignoreCase = true)) {
+        return when (p) {
+            "0xd03" -> "Cortex-A53"
+            "0xd05" -> "Cortex-A55"
+            "0xd07" -> "Cortex-A57"
+            "0xd08" -> "Cortex-A72"
+            "0xd09" -> "Cortex-A73"
+            "0xd0a" -> "Cortex-A75"
+            "0xd0b" -> "Cortex-A76"
+            "0xd0d" -> "Cortex-A77"
+            "0xd41" -> "Cortex-A78"
+            "0xd44" -> "Cortex-X1"
+            "0xd46" -> "Cortex-A510"
+            "0xd47" -> "Cortex-A710"
+            "0xd48" -> "Cortex-X2"
+            "0xd4d" -> "Cortex-A715"
+            "0xd4e" -> "Cortex-X3"
+            "0xd80" -> "Cortex-A520"
+            "0xd81" -> "Cortex-A720"
+            "0xd82" -> "Cortex-X4"
+            else -> p
+        }
+    }
+    return p
+}
 
 private fun readGpuInfo(): GpuInfo = runCatching {
     val display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)

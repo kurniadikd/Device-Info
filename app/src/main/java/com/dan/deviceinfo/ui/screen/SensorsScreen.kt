@@ -6,6 +6,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
 import android.widget.Toast
@@ -22,24 +24,62 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import java.util.Locale
 
 private data class SensorEntry(
-    val name: String,
+    val key: String,
+    val sensor: Sensor,
     val wakeupLabel: String,
     val vendor: String,
     val typeLabel: String,
-    val specsSummary: String,
-    val fullCopyText: String
+    val specsSummary: String
 )
 
 @Composable
 fun SensorsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val sensors = remember { readAllSensors(context) }
+    val sensorManager = remember { context.getSystemService(SensorManager::class.java) }
+    val sensors = remember { readAllSensors(sensorManager) }
+    val liveReadings = remember { mutableStateMapOf<String, String>() }
+
+    DisposableEffect(sensorManager, sensors) {
+        val lastUpdateMap = HashMap<String, Long>(sensors.size)
+        val listeners = mutableListOf<SensorEventListener>()
+
+        if (sensorManager != null) {
+            for (entry in sensors) {
+                val listener = object : SensorEventListener {
+                    override fun onSensorChanged(event: SensorEvent) {
+                        val now = System.currentTimeMillis()
+                        val prev = lastUpdateMap[entry.key] ?: 0L
+                        if (now - prev >= 250L) {
+                            lastUpdateMap[entry.key] = now
+                            liveReadings[entry.key] = formatSensorValues(entry.sensor, event.values)
+                        }
+                    }
+
+                    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+                }
+                val registered = runCatching {
+                    sensorManager.registerListener(listener, entry.sensor, SensorManager.SENSOR_DELAY_UI)
+                }.getOrDefault(false)
+                if (registered) {
+                    listeners.add(listener)
+                }
+            }
+        }
+
+        onDispose {
+            listeners.forEach { listener ->
+                runCatching { sensorManager?.unregisterListener(listener) }
+            }
+        }
+    }
 
     val itemColors = ListItemDefaults.colors(
         containerColor = MaterialTheme.colorScheme.surfaceContainer
@@ -102,25 +142,36 @@ fun SensorsScreen(modifier: Modifier = Modifier) {
 
         itemsIndexed(
             items = sensors,
-            key = { index, sensor -> "sensor_${index}_${sensor.name}_${sensor.typeLabel}" }
-        ) { index, sensor ->
+            key = { _, item -> item.key }
+        ) { index, entry ->
+            val liveValue = liveReadings[entry.key]
+            val supportingText = buildString {
+                if (!liveValue.isNullOrEmpty()) {
+                    appendLine(liveValue)
+                }
+                appendLine("Vendor: ${entry.vendor} • Jenis: ${entry.typeLabel}")
+                append(entry.specsSummary)
+            }
+
             SegmentedListItem(
-                onClick = { copySensorValue(context, sensor.name, sensor.fullCopyText) },
-                shapes = ListItemDefaults.segmentedShapes(index = index, count = sensors.size),
-                colors = itemColors,
-                supportingContent = {
-                    Text(
-                        "Vendor: ${sensor.vendor}\nJenis: ${sensor.typeLabel}\n${sensor.specsSummary}"
+                onClick = {
+                    copySensorValue(
+                        context = context,
+                        label = entry.sensor.name,
+                        text = "${entry.sensor.name} (${entry.wakeupLabel})\n$supportingText"
                     )
                 },
+                shapes = ListItemDefaults.segmentedShapes(index = index, count = sensors.size),
+                colors = itemColors,
+                supportingContent = { Text(supportingText) },
                 trailingContent = {
                     Text(
-                        text = sensor.wakeupLabel,
+                        text = entry.wakeupLabel,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 },
-                content = { Text(sensor.name) }
+                content = { Text(entry.sensor.name) }
             )
         }
     }
@@ -132,9 +183,9 @@ private fun copySensorValue(context: Context, label: String, text: String) {
     Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
 }
 
-private fun readAllSensors(context: Context): List<SensorEntry> {
-    val sensorManager = context.getSystemService(SensorManager::class.java) ?: return emptyList()
-    return sensorManager.getSensorList(Sensor.TYPE_ALL).map { sensor ->
+private fun readAllSensors(sensorManager: SensorManager?): List<SensorEntry> {
+    if (sensorManager == null) return emptyList()
+    return sensorManager.getSensorList(Sensor.TYPE_ALL).mapIndexed { index, sensor ->
         val wakeupLabel = if (sensor.isWakeUpSensor) "Wakeup" else "Non-wakeup"
         val typeLabel = resolveSensorTypeLabel(sensor)
         val specsSummary = String.format(
@@ -145,22 +196,68 @@ private fun readAllSensors(context: Context): List<SensorEntry> {
             sensor.resolution,
             sensor.version
         )
-        val fullCopyText = buildString {
-            appendLine("Nama: ${sensor.name}")
-            appendLine("Status: $wakeupLabel")
-            appendLine("Vendor: ${sensor.vendor}")
-            appendLine("Jenis: $typeLabel (${sensor.stringType})")
-            append("Spesifikasi: $specsSummary")
-        }
-
         SensorEntry(
-            name = sensor.name,
+            key = "sensor_${index}_${sensor.type}_${sensor.name}",
+            sensor = sensor,
             wakeupLabel = wakeupLabel,
             vendor = sensor.vendor.ifBlank { "-" },
             typeLabel = typeLabel,
-            specsSummary = specsSummary,
-            fullCopyText = fullCopyText
+            specsSummary = specsSummary
         )
+    }
+}
+
+private fun formatSensorValues(sensor: Sensor, values: FloatArray): String {
+    if (values.isEmpty()) return ""
+    return when (sensor.type) {
+        Sensor.TYPE_ACCELEROMETER,
+        Sensor.TYPE_GRAVITY,
+        Sensor.TYPE_LINEAR_ACCELERATION -> String.format(
+            Locale.US,
+            "Live: X=%.2f m/s²  Y=%.2f m/s²  Z=%.2f m/s²",
+            values.getOrElse(0) { 0f },
+            values.getOrElse(1) { 0f },
+            values.getOrElse(2) { 0f }
+        )
+
+        Sensor.TYPE_GYROSCOPE -> String.format(
+            Locale.US,
+            "Live: X=%.2f rad/s  Y=%.2f rad/s  Z=%.2f rad/s",
+            values.getOrElse(0) { 0f },
+            values.getOrElse(1) { 0f },
+            values.getOrElse(2) { 0f }
+        )
+
+        Sensor.TYPE_MAGNETIC_FIELD -> String.format(
+            Locale.US,
+            "Live: X=%.1f µT  Y=%.1f µT  Z=%.1f µT",
+            values.getOrElse(0) { 0f },
+            values.getOrElse(1) { 0f },
+            values.getOrElse(2) { 0f }
+        )
+
+        Sensor.TYPE_LIGHT -> String.format(Locale.US, "Live: %.1f lux", values[0])
+        Sensor.TYPE_PROXIMITY -> String.format(Locale.US, "Live: %.1f cm", values[0])
+        Sensor.TYPE_PRESSURE -> String.format(Locale.US, "Live: %.1f hPa", values[0])
+        Sensor.TYPE_RELATIVE_HUMIDITY -> String.format(Locale.US, "Live: %.1f %%", values[0])
+        Sensor.TYPE_AMBIENT_TEMPERATURE -> String.format(Locale.US, "Live: %.1f °C", values[0])
+        Sensor.TYPE_STEP_COUNTER -> String.format(Locale.US, "Live: %.0f langkah", values[0])
+        Sensor.TYPE_HEART_RATE -> String.format(Locale.US, "Live: %.0f bpm", values[0])
+        else -> {
+            if ("orientation" in sensor.stringType.lowercase(Locale.US) && values.size >= 3) {
+                String.format(
+                    Locale.US,
+                    "Live: Azimuth=%.1f  Pitch=%.1f  Roll=%.1f",
+                    values[0],
+                    values[1],
+                    values[2]
+                )
+            } else {
+                "Live: " + values.take(3).joinToString("  ") {
+                    String.format(Locale.US, "%.2f", it)
+                }
+            }
+        }
     }
 }
 

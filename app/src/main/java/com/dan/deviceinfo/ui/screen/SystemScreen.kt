@@ -164,6 +164,8 @@ private fun readSystemInfo(context: Context): SystemInfoState {
         ?: System.getProperty("os.version")
         ?: "-"
 
+    val kernelArch = runCatching { Os.uname().machine }.getOrNull() ?: "-"
+
     val locale = Locale.getDefault()
     val timeZone = TimeZone.getDefault()
     val glEsVersion = context.getSystemService(ActivityManager::class.java)
@@ -176,6 +178,7 @@ private fun readSystemInfo(context: Context): SystemInfoState {
     val runtimeItems = listOf(
         SystemSpecItem("Java VM", "$vmName $vmVersion".trim()),
         SystemSpecItem("Kernel", kernelVersion),
+        SystemSpecItem("Arsitektur Kernel", kernelArch),
         SystemSpecItem("Bahasa", "${locale.displayLanguage} (${locale.toLanguageTag()})"),
         SystemSpecItem("Zona Waktu", "${timeZone.id} (${timeZone.displayName})"),
         SystemSpecItem("OpenGL ES", glEsVersion),
@@ -294,8 +297,13 @@ private fun readWidevineDrmInfo(): List<SystemSpecItem> {
 
 private fun formatUptime(millis: Long): String {
     val totalSeconds = millis / 1000L
-    val hours = totalSeconds / 3600L
+    val days = totalSeconds / 86400L
+    val hours = (totalSeconds % 86400L) / 3600L
     val minutes = (totalSeconds % 3600L) / 60L
     val seconds = totalSeconds % 60L
-    return String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
+    return if (days > 0L) {
+        String.format(Locale.US, "%d hari, %02d:%02d:%02d", days, hours, minutes, seconds)
+    } else {
+        String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
+    }
 }
