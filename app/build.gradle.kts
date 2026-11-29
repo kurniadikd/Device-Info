@@ -64,6 +64,9 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 }
 
 dependencies {
+    // Microsoft Clarity Analytics
+    implementation("com.microsoft.clarity:clarity-compose:3.+")
+
     // Core & Lifecycle Compose
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

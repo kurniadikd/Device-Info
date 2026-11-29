@@ -57,7 +57,6 @@ import com.dan.deviceinfo.ui.components.LanguagePickerSheet
 import com.dan.deviceinfo.ui.theme.AppColorTheme
 import com.dan.deviceinfo.ui.theme.ThemeMode
 import com.dan.deviceinfo.util.AppLanguageManager
-import com.dan.deviceinfo.util.AppPreferences
 import dev.vicart.compose.material.symbols.MaterialSymbol
 
 /**
@@ -82,9 +81,6 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-
-    var isNotificationsEnabled by remember { mutableStateOf(AppPreferences.isNotificationsEnabled(context)) }
-    var isCompactMode by remember { mutableStateOf(AppPreferences.isCompactMode(context)) }
 
     var showLanguageSheet by remember { mutableStateOf(false) }
     var currentLanguageTag by remember { mutableStateOf(AppLanguageManager.getCurrentLanguageTag(context)) }
@@ -202,34 +198,6 @@ fun SettingsScreen(
                             index = 2,
                             count = 3,
                             onClick = { showLanguageSheet = true }
-                        )
-                    }
-                }
-
-                // GRUP 2: PREFERENSI DUMMY (Siap diganti sesuai kebutuhan APK)
-                SettingsSection(title = stringResource(R.string.settings_section_preferences)) {
-                    SettingsGroup {
-                        SettingsSwitchListItem(
-                            title = stringResource(R.string.settings_pref_notifications_title),
-                            subtitle = stringResource(R.string.settings_pref_notifications_sub),
-                            checked = isNotificationsEnabled,
-                            onCheckedChange = { enabled ->
-                                isNotificationsEnabled = enabled
-                                AppPreferences.setNotificationsEnabled(context, enabled)
-                            },
-                            index = 0,
-                            count = 2
-                        )
-                        SettingsSwitchListItem(
-                            title = stringResource(R.string.settings_pref_compact_title),
-                            subtitle = stringResource(R.string.settings_pref_compact_sub),
-                            checked = isCompactMode,
-                            onCheckedChange = { enabled ->
-                                isCompactMode = enabled
-                                AppPreferences.setCompactMode(context, enabled)
-                            },
-                            index = 1,
-                            count = 2
                         )
                     }
                 }

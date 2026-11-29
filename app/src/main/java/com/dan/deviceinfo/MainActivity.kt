@@ -23,10 +23,21 @@ import com.dan.deviceinfo.ui.theme.AppTheme
 import com.dan.deviceinfo.ui.theme.LocalAppColorTheme
 import com.dan.deviceinfo.ui.theme.ThemeMode
 import com.dan.deviceinfo.util.AppPreferences
+import com.microsoft.clarity.Clarity
+import com.microsoft.clarity.ClarityConfig
+import com.microsoft.clarity.models.LogLevel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Initialize Microsoft Clarity
+        val config = ClarityConfig(
+            projectId = "zl1z726u81",
+            logLevel = LogLevel.None
+        )
+        Clarity.initialize(applicationContext, config)
+
         WindowCompat.enableEdgeToEdge(window)
         setContent {
             AppThemeWrapper()

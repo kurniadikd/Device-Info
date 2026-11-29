@@ -13,16 +13,12 @@
     <string name="tab_memory">Memori</string>
     <string name="tab_camera">Kamera</string>
     <string name="tab_codec">Codec</string>
-    <string name="tab_thermal">Panas</string>
+    <string name="tab_thermal">Temperatur</string>
     <string name="tab_sensors">Sensor</string>
     <string name="tab_apps">Aplikasi</string>
     <string name="tab_tests">Tes</string>
     <string name="menu_title">Menu</string>
     <string name="menu_settings">Pengaturan</string>
-    <string name="menu_quick_action">Aksi Cepat (Dummy)</string>
-    <string name="menu_quick_action_sub">Contoh item submenu</string>
-    <string name="menu_quick_opt_1">Opsi Dummy 1</string>
-    <string name="menu_quick_opt_2">Opsi Dummy 2</string>
 
     <!-- Pengaturan & Tema -->
     <string name="settings_title">Pengaturan</string>
@@ -41,13 +37,6 @@
     <string name="settings_item_language_label">Bahasa Aplikasi</string>
     <string name="settings_item_language_sub">Pilih bahasa tampilan antarmuka</string>
     <string name="theme_system">Sistem</string>
-
-    <!-- Preferensi Dummy -->
-    <string name="settings_section_preferences">Preferensi Umum</string>
-    <string name="settings_pref_notifications_title">Notifikasi</string>
-    <string name="settings_pref_notifications_sub">Contoh toggle pengaturan berbasis SharedPreferences</string>
-    <string name="settings_pref_compact_title">Mode Ringkas</string>
-    <string name="settings_pref_compact_sub">Contoh toggle preferensi tampilan dummy</string>
 
     <!-- Tentang Aplikasi -->
     <string name="settings_section_about">Tentang Aplikasi</string>

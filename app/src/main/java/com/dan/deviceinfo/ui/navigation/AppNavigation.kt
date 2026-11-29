@@ -155,31 +155,6 @@ fun AppNavigationScaffold(
         if (isMenuOpen) {
             val menuItems = listOf(
                 MenuItem(
-                    label = stringResource(R.string.menu_quick_action),
-                    icon = "bolt",
-                    supportingText = stringResource(R.string.menu_quick_action_sub),
-                    subMenu = MenuSubSheet(
-                        title = stringResource(R.string.menu_quick_action),
-                        subtitle = stringResource(R.string.menu_quick_action_sub),
-                        items = listOf(
-                            MenuItem(
-                                label = stringResource(R.string.menu_quick_opt_1),
-                                icon = "star",
-                                onClick = {
-                                    Toast.makeText(context, "Dummy: Opsi 1 dipilih", Toast.LENGTH_SHORT).show()
-                                }
-                            ),
-                            MenuItem(
-                                label = stringResource(R.string.menu_quick_opt_2),
-                                icon = "bookmark",
-                                onClick = {
-                                    Toast.makeText(context, "Dummy: Opsi 2 dipilih", Toast.LENGTH_SHORT).show()
-                                }
-                            )
-                        )
-                    )
-                ),
-                MenuItem(
                     label = stringResource(R.string.menu_settings),
                     icon = "settings",
                     onClick = {
