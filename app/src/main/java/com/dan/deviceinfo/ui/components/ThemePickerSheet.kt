@@ -8,22 +8,25 @@ package com.dan.deviceinfo.ui.components
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,10 +39,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonGroup
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -47,8 +49,6 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,7 +73,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -271,72 +270,56 @@ fun ThemePickerSheet(
                         listOf<Pair<M3ColorStyle?, String>>(null to defaultStyleLabel) +
                             M3ColorStyle.entries.map { it to it.displayName }
                     }
-                    val buttonSize = ButtonDefaults.ExtraSmallContainerHeight
-                    val buttonShapes = ToggleButtonDefaults.shapesFor(buttonSize)
-                    val buttonPadding = ButtonDefaults.contentPaddingFor(buttonSize)
-                    val compressionLimit = buttonPadding.calculateEndPadding(LocalLayoutDirection.current)
-                    val interactionSources = remember(styleOptions.size) {
-                        List(styleOptions.size) { MutableInteractionSource() }
-                    }
-
-                    ButtonGroup(
-                        overflowIndicator = { menuState ->
-                            ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
-                        },
-                        horizontalArrangement = Arrangement.spacedBy(0.dp)
-                    ) {
-                        styleOptions.forEachIndexed { index, (styleOrNull, label) ->
-                            val isSelected = if (styleOrNull == null) {
-                                isDefaultStyle
-                            } else {
-                                !isDefaultStyle && selectedStyle == styleOrNull
-                            }
-                            val source = interactionSources[index]
-                            customItem(
-                                buttonGroupContent = {
-                                    ToggleButton(
-                                        checked = isSelected,
-                                        onCheckedChange = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                                            if (styleOrNull == null) {
-                                                isDefaultStyle = true
-                                            } else {
-                                                isDefaultStyle = false
-                                                selectedStyle = styleOrNull
-                                            }
-                                        },
-                                        shapes = buttonShapes,
-                                        contentPadding = buttonPadding,
-                                        interactionSource = source,
-                                        modifier = Modifier.animateWidth(source, compressionLimit)
-                                    ) {
-                                        Text(
-                                            text = label,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Medium,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
-                                },
-                                menuContent = { menuState ->
-                                    DropdownMenuItem(
-                                        text = { Text(label) },
-                                        onClick = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                                            if (styleOrNull == null) {
-                                                isDefaultStyle = true
-                                            } else {
-                                                isDefaultStyle = false
-                                                selectedStyle = styleOrNull
-                                            }
-                                            menuState.dismiss()
-                                        },
-                                        interactionSource = source
+                    styleOptions.forEach { (styleOrNull, label) ->
+                        val isSelected = if (styleOrNull == null) {
+                            isDefaultStyle
+                        } else {
+                            !isDefaultStyle && selectedStyle == styleOrNull
+                        }
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                if (styleOrNull == null) {
+                                    isDefaultStyle = true
+                                } else {
+                                    isDefaultStyle = false
+                                    selectedStyle = styleOrNull
+                                }
+                            },
+                            label = {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            },
+                            leadingIcon = {
+                                AnimatedVisibility(
+                                    visible = isSelected,
+                                    enter = fadeIn(animationSpec = motionScheme.defaultEffectsSpec()) +
+                                        scaleIn(animationSpec = motionScheme.defaultSpatialSpec()),
+                                    exit = fadeOut(animationSpec = motionScheme.fastEffectsSpec()) +
+                                        scaleOut(animationSpec = motionScheme.fastSpatialSpec())
+                                ) {
+                                    MaterialSymbol.Outlined.Rounded(
+                                        icon = "check",
+                                        size = FilterChipDefaults.IconSize,
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                 }
+                            },
+                            shapes = FilterChipDefaults.shapes(),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                        }
+                        )
                     }
                 }
 

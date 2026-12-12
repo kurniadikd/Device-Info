@@ -10,7 +10,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -109,10 +109,11 @@ fun AppNavigationScaffold(
                             )
                         },
                         actions = {
-                            FilledTonalIconButton(
-                                onClick = { isMenuOpen = true },
-                                shapes = IconButtonDefaults.shapes(),
-                                colors = IconButtonDefaults.filledTonalIconButtonColors()
+                            FilledTonalIconToggleButton(
+                                checked = isMenuOpen,
+                                onCheckedChange = { isMenuOpen = it },
+                                shapes = IconButtonDefaults.toggleableShapes(),
+                                colors = IconButtonDefaults.filledTonalIconToggleButtonColors()
                             ) {
                                 MaterialSymbol.Outlined.Rounded(
                                     icon = "menu",

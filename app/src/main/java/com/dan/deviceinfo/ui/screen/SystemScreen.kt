@@ -38,6 +38,8 @@ import kotlinx.coroutines.delay
 import java.util.Locale
 import java.util.TimeZone
 import java.util.UUID
+import com.dan.deviceinfo.ui.navigation.SegmentedEntry
+import com.dan.deviceinfo.ui.navigation.collapsibleSegmentedSection
 
 private data class SystemSpecItem(
     val label: String,
@@ -88,47 +90,11 @@ private fun LazyListScope.systemSpecSection(
     title: String,
     items: List<SystemSpecItem>
 ) {
-    item(key = "header_$title") {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(
-                PaddingValues(
-                    top = ListItemDefaults.ContentPadding.calculateTopPadding(),
-                    bottom = ListItemDefaults.SegmentedGap
-                )
-            )
-        )
-    }
-
-    itemsIndexed(
-        items = items,
-        key = { index, item -> "${title}_${index}_${item.label}" }
-    ) { index, item ->
-        val shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size)
-        val colors = ListItemDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
-
-        SegmentedListItem(
-            onClick = { copySystemValue(context, item.label, item.value) },
-            shapes = shapes,
-            colors = colors,
-            supportingContent = { Text(item.value) },
-            content = { Text(item.label) }
-        )
-    }
-
-    item(key = "spacer_$title") {
-        Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
-    }
-}
-
-private fun copySystemValue(context: Context, label: String, text: String) {
-    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
-    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
+    collapsibleSegmentedSection(
+        context = context,
+        title = title,
+        items = items.map { SegmentedEntry(title = it.label, supporting = it.value, copyText = it.value) }
+    )
 }
 
 private fun readSystemInfo(context: Context): SystemInfoState {

@@ -65,8 +65,6 @@ private data class ThermalSnapshot(
     val groupedSensors: Map<ThermalCategory, List<ThermalSensorItem>> = emptyMap()
 )
 
-private const val DEFAULT_COLLAPSED_LIMIT = 5
-
 @Composable
 fun ThermalScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -136,68 +134,51 @@ fun ThermalScreen(modifier: Modifier = Modifier) {
         ThermalCategory.entries.forEach { category ->
             val sensors = snapshot.groupedSensors[category].orEmpty()
             if (sensors.isNotEmpty()) {
-                val isExpanded = expandedCategories[category] == true
-                val hasMore = sensors.size > DEFAULT_COLLAPSED_LIMIT
-                val visibleSensors = if (isExpanded || !hasMore) {
-                    sensors
-                } else {
-                    sensors.take(DEFAULT_COLLAPSED_LIMIT)
-                }
-                val totalRows = visibleSensors.size + if (hasMore) 1 else 0
+                val isExpanded = expandedCategories[category] ?: (category == ThermalCategory.CPU)
+                val totalRows = 1 + if (isExpanded) sensors.size else 0
 
                 item(key = "header_${category.name}") {
-                    Text(
-                        text = "${category.title} (${sensors.size} Sensor)",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(
-                            PaddingValues(
-                                top = ListItemDefaults.ContentPadding.calculateTopPadding(),
-                                bottom = ListItemDefaults.SegmentedGap
-                            )
-                        )
-                    )
-                }
-
-                itemsIndexed(
-                    items = visibleSensors,
-                    key = { index, sensor -> "${category.name}_${index}_${sensor.name}" }
-                ) { index, sensor ->
                     SegmentedListItem(
-                        onClick = { copyThermalValue(context, sensor.name, sensor.formattedTemp) },
-                        shapes = ListItemDefaults.segmentedShapes(index = index, count = totalRows),
-                        colors = itemColors,
+                        onClick = { expandedCategories[category] = !isExpanded },
+                        shapes = ListItemDefaults.segmentedShapes(index = 0, count = totalRows),
+                        colors = ListItemDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            headlineColor = MaterialTheme.colorScheme.primary
+                        ),
                         trailingContent = {
                             Text(
-                                text = sensor.formattedTemp,
+                                text = if (isExpanded) "−" else "+ ${sensors.size}",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.primary
                             )
                         },
-                        content = { Text(sensor.name) }
+                        content = {
+                            Text(
+                                text = "${category.title} (${sensors.size} Sensor)",
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                        }
                     )
                 }
 
-                if (hasMore) {
-                    val hiddenCount = sensors.size - DEFAULT_COLLAPSED_LIMIT
-                    val toggleLabel = if (isExpanded) {
-                        "Tampilkan lebih sedikit"
-                    } else {
-                        "Tampilkan semua • $hiddenCount lainnya"
-                    }
-
-                    item(key = "toggle_${category.name}") {
+                if (isExpanded) {
+                    itemsIndexed(
+                        items = sensors,
+                        key = { index, sensor -> "${category.name}_${index}_${sensor.name}" }
+                    ) { index, sensor ->
                         SegmentedListItem(
-                            onClick = { expandedCategories[category] = !isExpanded },
-                            shapes = ListItemDefaults.segmentedShapes(
-                                index = visibleSensors.size,
-                                count = totalRows
-                            ),
-                            colors = ListItemDefaults.colors(
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                headlineColor = MaterialTheme.colorScheme.onSecondaryContainer
-                            ),
-                            content = { Text(toggleLabel) }
+                            onClick = {},
+                            onLongClick = { copyThermalValue(context, sensor.name, sensor.formattedTemp) },
+                            shapes = ListItemDefaults.segmentedShapes(index = index + 1, count = totalRows),
+                            colors = itemColors,
+                            trailingContent = {
+                                Text(
+                                    text = sensor.formattedTemp,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            },
+                            content = { Text(sensor.name) }
                         )
                     }
                 }

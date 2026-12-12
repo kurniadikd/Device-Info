@@ -101,6 +101,9 @@ fun CodecScreen(modifier: Modifier = Modifier) {
         containerColor = MaterialTheme.colorScheme.surfaceContainer
     )
 
+    var isHwExpanded by remember { mutableStateOf(true) }
+    var isListExpanded by remember { mutableStateOf(true) }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = ListItemDefaults.ContentPadding,
@@ -136,82 +139,112 @@ fun CodecScreen(modifier: Modifier = Modifier) {
             }
         }
 
+        val hwTotal = 1 + if (isHwExpanded) hardwareSupport.size else 0
+
         item(key = "header_hw") {
-            Text(
-                text = "Dukungan Perangkat Keras (${direction.label})",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(
-                    PaddingValues(
-                        top = ListItemDefaults.ContentPadding.calculateTopPadding(),
-                        bottom = ListItemDefaults.SegmentedGap
+            SegmentedListItem(
+                onClick = { isHwExpanded = !isHwExpanded },
+                shapes = ListItemDefaults.segmentedShapes(index = 0, count = hwTotal),
+                colors = ListItemDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    headlineColor = MaterialTheme.colorScheme.primary
+                ),
+                trailingContent = {
+                    Text(
+                        text = if (isHwExpanded) "−" else "+ ${hardwareSupport.size}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
                     )
-                )
+                },
+                content = {
+                    Text(
+                        text = "Dukungan Perangkat Keras (${direction.label})",
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                }
             )
         }
 
-        itemsIndexed(
-            items = hardwareSupport,
-            key = { _, item -> "hw_${item.name}" }
-        ) { index, item ->
-            SegmentedListItem(
-                onClick = { copyCodecValue(context, item.name, item.status) },
-                shapes = ListItemDefaults.segmentedShapes(index = index, count = hardwareSupport.size),
-                colors = itemColors,
-                trailingContent = {
-                    Text(
-                        text = item.status,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (item.status == "HW") {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                    )
-                },
-                content = { Text(item.name) }
-            )
+        if (isHwExpanded) {
+            itemsIndexed(
+                items = hardwareSupport,
+                key = { _, item -> "hw_${item.name}" }
+            ) { index, item ->
+                SegmentedListItem(
+                    onClick = {},
+                    onLongClick = { copyCodecValue(context, item.name, item.status) },
+                    shapes = ListItemDefaults.segmentedShapes(index = index + 1, count = hwTotal),
+                    colors = itemColors,
+                    trailingContent = {
+                        Text(
+                            text = item.status,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (item.status == "HW") {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    },
+                    content = { Text(item.name) }
+                )
+            }
         }
+
+        val listTotal = 1 + if (isListExpanded) filteredCodecs.size else 0
 
         item(key = "header_list") {
-            Text(
-                text = "Daftar ${direction.label} (${filteredCodecs.size})",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(
-                    PaddingValues(
-                        top = ListItemDefaults.ContentPadding.calculateTopPadding(),
-                        bottom = ListItemDefaults.SegmentedGap
+            SegmentedListItem(
+                onClick = { isListExpanded = !isListExpanded },
+                shapes = ListItemDefaults.segmentedShapes(index = 0, count = listTotal),
+                colors = ListItemDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    headlineColor = MaterialTheme.colorScheme.primary
+                ),
+                trailingContent = {
+                    Text(
+                        text = if (isListExpanded) "−" else "+ ${filteredCodecs.size}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
                     )
-                )
+                },
+                content = {
+                    Text(
+                        text = "Daftar ${direction.label} (${filteredCodecs.size})",
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                }
             )
         }
 
-        itemsIndexed(
-            items = filteredCodecs,
-            key = { index, item -> "codec_${index}_${item.componentName}" }
-        ) { index, codec ->
-            val badge = if (codec.isHardware) "HW" else "SW"
-            val subtitle = "${codec.componentName}\n${codec.mimeTypes.joinToString(", ")}"
+        if (isListExpanded) {
+            itemsIndexed(
+                items = filteredCodecs,
+                key = { index, item -> "codec_${index}_${item.componentName}" }
+            ) { index, codec ->
+                val badge = if (codec.isHardware) "HW" else "SW"
+                val subtitle = "${codec.componentName}\n${codec.mimeTypes.joinToString(", ")}"
 
-            SegmentedListItem(
-                onClick = { copyCodecValue(context, codec.title, subtitle) },
-                shapes = ListItemDefaults.segmentedShapes(index = index, count = filteredCodecs.size),
-                colors = itemColors,
-                supportingContent = { Text(subtitle) },
-                trailingContent = {
-                    Text(
-                        text = badge,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (codec.isHardware) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                    )
-                },
-                content = { Text(codec.title) }
-            )
+                SegmentedListItem(
+                    onClick = {},
+                    onLongClick = { copyCodecValue(context, codec.title, subtitle) },
+                    shapes = ListItemDefaults.segmentedShapes(index = index + 1, count = listTotal),
+                    colors = itemColors,
+                    supportingContent = { Text(subtitle) },
+                    trailingContent = {
+                        Text(
+                            text = badge,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (codec.isHardware) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    },
+                    content = { Text(codec.title) }
+                )
+            }
         }
     }
 }

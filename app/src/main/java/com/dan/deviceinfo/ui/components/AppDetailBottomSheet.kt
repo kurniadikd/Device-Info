@@ -20,13 +20,14 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,12 +40,14 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -68,12 +71,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.dan.deviceinfo.ui.screen.InstalledAppEntry
+import com.dan.deviceinfo.ui.navigation.SegmentedEntry
+import com.dan.deviceinfo.ui.navigation.collapsibleSegmentedSection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -99,6 +104,14 @@ private data class AppDetailItem(
     val trailing: String? = null
 )
 
+private data class AppSheetAction(
+    val label: String,
+    val isDestructive: Boolean = false,
+    val isBlocked: Boolean = false,
+    val enabled: Boolean = true,
+    val onClick: () -> Unit
+)
+
 private data class FullAppDetail(
     val versionItems: List<AppDetailItem> = emptyList(),
     val storageItems: List<AppDetailItem> = emptyList(),
@@ -120,6 +133,7 @@ fun AppDetailBottomSheet(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    val layoutDirection = LocalLayoutDirection.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var details by remember(app.packageName) { mutableStateOf<FullAppDetail?>(null) }
@@ -142,7 +156,7 @@ fun AppDetailBottomSheet(
     val extractApkLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/vnd.android.package-archive")
     ) { targetUri ->
-        val sourcePath = details?.sourceDir ?: ""
+        val sourcePath = details?.sourceDir.orEmpty()
         if (targetUri != null && sourcePath.isNotEmpty()) {
             coroutineScope.launch(Dispatchers.IO) {
                 val sourceFile = File(sourcePath)
@@ -182,6 +196,51 @@ fun AppDetailBottomSheet(
             }.getOrNull()
         }
     }
+
+    // Urutan tombol disusun berdasarkan prioritas kebutuhan pengguna
+    val actions = listOf(
+        AppSheetAction(
+            label = "Buka",
+            onClick = { launchApp(context, app.packageName) }
+        ),
+        AppSheetAction(
+            label = "Info Sistem",
+            onClick = { openAppSystemSettings(context, app.packageName) }
+        ),
+        AppSheetAction(
+            label = "Ekstrak APK",
+            enabled = details != null,
+            onClick = {
+                val cleanName = app.name.replace("[^a-zA-Z0-9_.-]".toRegex(), "_")
+                extractApkLauncher.launch("$cleanName.apk")
+            }
+        ),
+        AppSheetAction(
+            label = "Copot",
+            isDestructive = canUninstall,
+            isBlocked = !canUninstall,
+            onClick = {
+                if (canUninstall) {
+                    launchUninstall(context, app.packageName)
+                    onDismiss()
+                } else {
+                    uninstallReasonDialog = uninstallBlockedReason
+                }
+            }
+        ),
+        AppSheetAction(
+            label = "Penggunaan Data",
+            onClick = { openAppDataUsage(context, app.packageName) }
+        ),
+        AppSheetAction(
+            label = "Play Store",
+            onClick = { openPlayStore(context, app.packageName) }
+        ),
+        AppSheetAction(
+            label = "Bagikan",
+            onClick = { shareApp(context, app.name, app.packageName) }
+        )
+    )
 
     val tabs = AppDetailTab.entries
     val pagerState = rememberPagerState(pageCount = { tabs.size })
@@ -230,105 +289,64 @@ fun AppDetailBottomSheet(
                 }
             }
 
-            // 2. ACTION BUTTONS (ExtraSmall + Shape Morph + Full Scrollable)
-            Row(
+            // 2. BUTTON GROUP STANDAR NATIVE M3 EXPRESSIVE
+            val buttonPadding = ButtonDefaults.ExtraSmallContentPadding
+            ButtonGroup(
+                overflowIndicator = { menuState ->
+                    ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
+                },
+                horizontalArrangement = ButtonGroupDefaults.HorizontalArrangement,
+                expandedRatio = ButtonGroupDefaults.ExpandedRatio,
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
-                FilledTonalButton(
-                    onClick = { launchApp(context, app.packageName) },
-                    shapes = ButtonDefaults.shapes(),
-                    contentPadding = ButtonDefaults.ExtraSmallContentPadding,
-                    modifier = Modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)
-                ) {
-                    Text("Buka", style = MaterialTheme.typography.labelMedium)
-                }
+                actions.forEach { action ->
+                    val interactionSource = MutableInteractionSource()
 
-                FilledTonalButton(
-                    onClick = {
-                        val cleanName = app.name.replace("[^a-zA-Z0-9_.-]".toRegex(), "_")
-                        extractApkLauncher.launch("$cleanName.apk")
-                    },
-                    enabled = details != null,
-                    shapes = ButtonDefaults.shapes(),
-                    contentPadding = ButtonDefaults.ExtraSmallContentPadding,
-                    modifier = Modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)
-                ) {
-                    Text("Ekstrak APK", style = MaterialTheme.typography.labelMedium)
-                }
-
-                FilledTonalButton(
-                    onClick = { openAppDataUsage(context, app.packageName) },
-                    shapes = ButtonDefaults.shapes(),
-                    contentPadding = ButtonDefaults.ExtraSmallContentPadding,
-                    modifier = Modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)
-                ) {
-                    Text("Penggunaan Data", style = MaterialTheme.typography.labelMedium)
-                }
-
-                // Tombol Uninstall: Tampil disabled jika tidak bisa, namun tetap bisa diklik untuk melihat alasan
-                FilledTonalButton(
-                    onClick = {
-                        if (canUninstall) {
-                            launchUninstall(context, app.packageName)
-                            onDismiss()
-                        } else {
-                            uninstallReasonDialog = uninstallBlockedReason
+                    customItem(
+                        buttonGroupContent = {
+                            FilledTonalButton(
+                                onClick = action.onClick,
+                                enabled = action.enabled,
+                                shapes = ButtonDefaults.shapes(),
+                                contentPadding = buttonPadding,
+                                interactionSource = interactionSource,
+                                modifier = Modifier
+                                    .heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)
+                                    .animateWidth(
+                                        interactionSource = interactionSource,
+                                        compressionLimit = buttonPadding.calculateEndPadding(layoutDirection)
+                                    )
+                            ) {
+                                Text(
+                                    text = action.label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    softWrap = false,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Visible
+                                )
+                            }
+                        },
+                        menuContent = { menuState ->
+                            DropdownMenuItem(
+                                text = { Text(action.label) },
+                                enabled = action.enabled,
+                                onClick = {
+                                    menuState.dismiss()
+                                    action.onClick()
+                                },
+                                interactionSource = interactionSource
+                            )
                         }
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                    colors = if (canUninstall) {
-                        ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer
-                        )
-                    } else {
-                        ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-                            contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                        )
-                    },
-                    contentPadding = ButtonDefaults.ExtraSmallContentPadding,
-                    modifier = Modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)
-                ) {
-                    Text("Copot Pemasangan", style = MaterialTheme.typography.labelMedium)
-                }
-
-                FilledTonalButton(
-                    onClick = { openAppSystemSettings(context, app.packageName) },
-                    shapes = ButtonDefaults.shapes(),
-                    contentPadding = ButtonDefaults.ExtraSmallContentPadding,
-                    modifier = Modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)
-                ) {
-                    Text("Info Sistem", style = MaterialTheme.typography.labelMedium)
-                }
-
-                FilledTonalButton(
-                    onClick = { openPlayStore(context, app.packageName) },
-                    shapes = ButtonDefaults.shapes(),
-                    contentPadding = ButtonDefaults.ExtraSmallContentPadding,
-                    modifier = Modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)
-                ) {
-                    Text("Play Store", style = MaterialTheme.typography.labelMedium)
-                }
-
-                FilledTonalButton(
-                    onClick = { shareApp(context, app.name, app.packageName) },
-                    shapes = ButtonDefaults.shapes(),
-                    contentPadding = ButtonDefaults.ExtraSmallContentPadding,
-                    modifier = Modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)
-                ) {
-                    Text("Bagikan", style = MaterialTheme.typography.labelMedium)
+                    )
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 3. TAB BAR INTERNAL DENGAN NATIVE BADGE SEJAJAR (INLINE) BERWARNA PRIMARY
+            // 3. TAB BAR INTERNAL DENGAN NATIVE BADGE SEJAJAR BERWARNA PRIMARY
             PrimaryScrollableTabRow(
                 selectedTabIndex = pagerState.currentPage,
                 containerColor = BottomSheetDefaults.ContainerColor,
@@ -387,7 +405,7 @@ fun AppDetailBottomSheet(
                 }
             }
 
-            // 4. KONTEN PER TAB (LOADING PAKAI CIRCULARWAVYPROGRESSINDICATOR)
+            // 4. KONTEN PER TAB
             val loaded = details
             if (loaded == null) {
                 Box(
@@ -442,7 +460,6 @@ fun AppDetailBottomSheet(
         }
     }
 
-    // Dialog Alasan Tidak Bisa Uninstall
     uninstallReasonDialog?.let { reason ->
         AlertDialog(
             onDismissRequest = { uninstallReasonDialog = null },
@@ -495,46 +512,18 @@ private fun LazyListScope.appDetailSection(
     title: String,
     items: List<AppDetailItem>
 ) {
-    item(key = "header_$title") {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(top = 4.dp, bottom = ListItemDefaults.SegmentedGap)
-        )
-    }
-
-    itemsIndexed(
-        items = items,
-        key = { index, item -> "${title}_${index}_${item.label}" }
-    ) { index, item ->
-        val shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size)
-        val colors = ListItemDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
-
-        SegmentedListItem(
-            onClick = { /* Klik biasa tidak melakukan apa-apa agar aman saat scrolling */ },
-            onLongClick = { copyToClipboard(context, item.label, item.value) },
-            shapes = shapes,
-            colors = colors,
-            trailingContent = item.trailing?.let { tag ->
-                {
-                    Text(
-                        text = tag,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (tag == "Diizinkan" || tag == "Diekspor") {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                    )
-                }
-            },
-            supportingContent = { Text(item.value) },
-            content = { Text(item.label) }
-        )
-    }
+    collapsibleSegmentedSection(
+        context = context,
+        title = title,
+        items = items.map {
+            SegmentedEntry(
+                title = it.label,
+                supporting = it.value,
+                trailing = it.trailing,
+                copyText = it.value
+            )
+        }
+    )
 }
 
 private fun copyToClipboard(context: Context, label: String, text: String) {

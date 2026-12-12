@@ -31,6 +31,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.dan.deviceinfo.ui.navigation.SegmentedEntry
+import com.dan.deviceinfo.ui.navigation.collapsibleSegmentedSection
 
 private data class ConnectivitySpecItem(
     val label: String,
@@ -69,47 +71,13 @@ private fun LazyListScope.connectivitySpecSection(
     title: String,
     items: List<ConnectivitySpecItem>
 ) {
-    item(key = "header_$title") {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(
-                PaddingValues(
-                    top = ListItemDefaults.ContentPadding.calculateTopPadding(),
-                    bottom = ListItemDefaults.SegmentedGap
-                )
-            )
-        )
-    }
-
-    itemsIndexed(
-        items = items,
-        key = { index, item -> "${title}_${index}_${item.label}" }
-    ) { index, item ->
-        val shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size)
-        val colors = ListItemDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
-
-        SegmentedListItem(
-            onClick = item.onClick ?: { copyConnectivityValue(context, item.label, item.value) },
-            shapes = shapes,
-            colors = colors,
-            supportingContent = { Text(item.value) },
-            content = { Text(item.label) }
-        )
-    }
-
-    item(key = "spacer_$title") {
-        Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
-    }
-}
-
-private fun copyConnectivityValue(context: Context, label: String, text: String) {
-    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
-    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
+    collapsibleSegmentedSection(
+        context = context,
+        title = title,
+        items = items.map {
+            SegmentedEntry(title = it.label, supporting = it.value, copyText = it.value, onClick = it.onClick)
+        }
+    )
 }
 
 private fun readConnectivityInfo(context: Context): ConnectivityInfoState {

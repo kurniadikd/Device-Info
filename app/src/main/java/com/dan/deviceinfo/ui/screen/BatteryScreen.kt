@@ -52,6 +52,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.dan.deviceinfo.ui.navigation.SegmentedEntry
+import com.dan.deviceinfo.ui.navigation.collapsibleSegmentedSection
 
 private data class BatterySpecItem(
     val label: String,
@@ -241,49 +243,11 @@ private fun LazyListScope.batterySpecSection(
     title: String,
     items: List<BatterySpecItem>
 ) {
-    item(key = "header_$title") {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(
-                PaddingValues(
-                    top = ListItemDefaults.ContentPadding.calculateTopPadding(),
-                    bottom = ListItemDefaults.SegmentedGap
-                )
-            )
-        )
-    }
-
-    itemsIndexed(
-        items = items,
-        key = { index, item -> "${title}_${index}_${item.label}" }
-    ) { index, item ->
-        val shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size)
-        val colors = ListItemDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
-
-        SegmentedListItem(
-            onClick = { copyBatteryValue(context, item.label, item.value) },
-            shapes = shapes,
-            colors = colors,
-            supportingContent = { Text(item.value) },
-            trailingContent = item.infoTooltip?.let { tooltipText ->
-                {
-                    BatteryInfoTooltipButton(
-                        title = item.label,
-                        description = tooltipText
-                    )
-                }
-            },
-            content = { Text(item.label) }
-        )
-    }
-
-    item(key = "spacer_$title") {
-        Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
-    }
+    collapsibleSegmentedSection(
+        context = context,
+        title = title,
+        items = items.map { SegmentedEntry(title = it.label, supporting = it.value, copyText = it.value) }
+    )
 }
 
 @Composable

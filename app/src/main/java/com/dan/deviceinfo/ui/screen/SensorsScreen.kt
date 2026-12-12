@@ -26,7 +26,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import java.util.Locale
@@ -46,6 +49,7 @@ fun SensorsScreen(modifier: Modifier = Modifier) {
     val sensorManager = remember { context.getSystemService(SensorManager::class.java) }
     val sensors = remember { readAllSensors(sensorManager) }
     val liveReadings = remember { mutableStateMapOf<String, String>() }
+    var isSensorListExpanded by remember { mutableStateOf(true) }
 
     DisposableEffect(sensorManager, sensors) {
         val lastUpdateMap = HashMap<String, Long>(sensors.size)
@@ -107,7 +111,8 @@ fun SensorsScreen(modifier: Modifier = Modifier) {
         item(key = "summary_count") {
             val summaryText = "${sensors.size} Sensor tersedia pada perangkat Anda"
             SegmentedListItem(
-                onClick = { copySensorValue(context, "Total Sensor", summaryText) },
+                onClick = {},
+                onLongClick = { copySensorValue(context, "Total Sensor", summaryText) },
                 shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
                 colors = itemColors,
                 trailingContent = {
@@ -126,53 +131,68 @@ fun SensorsScreen(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
         }
 
+        val listTotal = 1 + if (isSensorListExpanded) sensors.size else 0
+
         item(key = "header_list") {
-            Text(
-                text = "Daftar Sensor (${sensors.size})",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(
-                    PaddingValues(
-                        top = ListItemDefaults.ContentPadding.calculateTopPadding(),
-                        bottom = ListItemDefaults.SegmentedGap
+            SegmentedListItem(
+                onClick = { isSensorListExpanded = !isSensorListExpanded },
+                shapes = ListItemDefaults.segmentedShapes(index = 0, count = listTotal),
+                colors = ListItemDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    headlineColor = MaterialTheme.colorScheme.primary
+                ),
+                trailingContent = {
+                    Text(
+                        text = if (isSensorListExpanded) "−" else "+ ${sensors.size}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
                     )
-                )
+                },
+                content = {
+                    Text(
+                        text = "Daftar Sensor (${sensors.size})",
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                }
             )
         }
 
-        itemsIndexed(
-            items = sensors,
-            key = { _, item -> item.key }
-        ) { index, entry ->
-            val liveValue = liveReadings[entry.key]
-            val supportingText = buildString {
-                if (!liveValue.isNullOrEmpty()) {
-                    appendLine(liveValue)
+        if (isSensorListExpanded) {
+            itemsIndexed(
+                items = sensors,
+                key = { _, item -> item.key }
+            ) { index, entry ->
+                val liveValue = liveReadings[entry.key]
+                val supportingText = buildString {
+                    if (!liveValue.isNullOrEmpty()) {
+                        appendLine(liveValue)
+                    }
+                    appendLine("Vendor: ${entry.vendor} • Jenis: ${entry.typeLabel}")
+                    append(entry.specsSummary)
                 }
-                appendLine("Vendor: ${entry.vendor} • Jenis: ${entry.typeLabel}")
-                append(entry.specsSummary)
-            }
 
-            SegmentedListItem(
-                onClick = {
-                    copySensorValue(
-                        context = context,
-                        label = entry.sensor.name,
-                        text = "${entry.sensor.name} (${entry.wakeupLabel})\n$supportingText"
-                    )
-                },
-                shapes = ListItemDefaults.segmentedShapes(index = index, count = sensors.size),
-                colors = itemColors,
-                supportingContent = { Text(supportingText) },
-                trailingContent = {
-                    Text(
-                        text = entry.wakeupLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                content = { Text(entry.sensor.name) }
-            )
+                SegmentedListItem(
+                    onClick = {},
+                    onLongClick = {
+                        copySensorValue(
+                            context = context,
+                            label = entry.sensor.name,
+                            text = "${entry.sensor.name} (${entry.wakeupLabel})\n$supportingText"
+                        )
+                    },
+                    shapes = ListItemDefaults.segmentedShapes(index = index + 1, count = listTotal),
+                    colors = itemColors,
+                    supportingContent = { Text(supportingText) },
+                    trailingContent = {
+                        Text(
+                            text = entry.wakeupLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    content = { Text(entry.sensor.name) }
+                )
+            }
         }
     }
 }
