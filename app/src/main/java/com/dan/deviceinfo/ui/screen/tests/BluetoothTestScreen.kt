@@ -93,7 +93,12 @@ fun BluetoothTestScreen(
                 }
             }
         }
-        context.registerReceiver(receiver, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED))
+        ContextCompat.registerReceiver(
+            context,
+            receiver,
+            IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED),
+            ContextCompat.RECEIVER_EXPORTED
+        )
         onDispose {
             runCatching { context.unregisterReceiver(receiver) }
         }

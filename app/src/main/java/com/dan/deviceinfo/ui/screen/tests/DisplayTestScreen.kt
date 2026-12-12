@@ -167,7 +167,7 @@ fun DisplayTestScreen(
             )
 
             Surface(
-                color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.75f),
+                color = MaterialTheme.colorScheme.inverseSurface,
                 shape = CircleShape,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)

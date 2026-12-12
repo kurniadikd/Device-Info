@@ -53,7 +53,8 @@ fun MultitouchTestScreen(
     BackHandler { onFail() }
 
     val textMeasurer = rememberTextMeasurer()
-    val dotColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+    val dotColor = MaterialTheme.colorScheme.outlineVariant
+    val crosshairColor = MaterialTheme.colorScheme.outline
     val primaryColor = MaterialTheme.colorScheme.primary
     val secondaryColor = MaterialTheme.colorScheme.tertiary
     val labelStyle = MaterialTheme.typography.titleMedium.copy(
@@ -98,19 +99,19 @@ fun MultitouchTestScreen(
             activePointers.forEachIndexed { index, pos ->
                 val ringColor = if (index % 2 == 0) primaryColor else secondaryColor
                 drawLine(
-                    color = ringColor.copy(alpha = 0.4f),
+                    color = crosshairColor,
                     start = Offset(pos.x, 0f),
                     end = Offset(pos.x, size.height),
                     strokeWidth = 1.5.dp.toPx()
                 )
                 drawLine(
-                    color = ringColor.copy(alpha = 0.4f),
+                    color = crosshairColor,
                     start = Offset(0f, pos.y),
                     end = Offset(size.width, pos.y),
                     strokeWidth = 1.5.dp.toPx()
                 )
                 drawCircle(
-                    color = ringColor.copy(alpha = 0.2f),
+                    color = ringColor,
                     radius = 48.dp.toPx(),
                     center = pos,
                     style = Stroke(width = 2.dp.toPx())
@@ -137,7 +138,7 @@ fun MultitouchTestScreen(
 
         // 2. HUD TELEMETRI MENGAMBANG DI ATAS (TRANSLUCENT)
         Surface(
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             shape = MaterialTheme.shapes.large,
             tonalElevation = 4.dp,
             modifier = Modifier
@@ -212,7 +213,7 @@ fun MultitouchTestScreen(
                 onClick = onFail,
                 shapes = IconButtonDefaults.shapes(),
                 colors = IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.9f),
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
                     contentColor = MaterialTheme.colorScheme.onErrorContainer
                 ),
                 modifier = Modifier.size(56.dp)
@@ -228,7 +229,7 @@ fun MultitouchTestScreen(
                 enabled = isPassEnabled,
                 shapes = IconButtonDefaults.shapes(),
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
+                    containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier.size(56.dp)

@@ -6,7 +6,6 @@
 package com.dan.deviceinfo.ui.screen
 
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -51,6 +50,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.dan.deviceinfo.BuildConfig
 import com.dan.deviceinfo.R
 import com.dan.deviceinfo.ui.components.LanguagePickerSheet
@@ -104,7 +104,7 @@ fun SettingsScreen(
                 subtitle = context.getString(R.string.settings_terms_sub),
                 section = sectionAbout,
                 onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wistful-room-b03.notion.site/DEVICE-INFO-TERM-OF-SERVICE-426196a7a9ed80b88210eb68ff3dccf6?pvs=73"))
+                    val intent = Intent(Intent.ACTION_VIEW, "https://wistful-room-b03.notion.site/DEVICE-INFO-TERM-OF-SERVICE-426196a7a9ed80b88210eb68ff3dccf6?pvs=73".toUri())
                     context.startActivity(intent)
                 }
             ),
@@ -113,7 +113,7 @@ fun SettingsScreen(
                 subtitle = context.getString(R.string.settings_privacy_sub),
                 section = sectionAbout,
                 onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wistful-room-b03.notion.site/DEVICE-INFO-PRIVACY-POLICY-426196a7a9ed80998dbfcc28abad54f1?pvs=73"))
+                    val intent = Intent(Intent.ACTION_VIEW, "https://wistful-room-b03.notion.site/DEVICE-INFO-PRIVACY-POLICY-426196a7a9ed80998dbfcc28abad54f1?pvs=73".toUri())
                     context.startActivity(intent)
                 }
             ),

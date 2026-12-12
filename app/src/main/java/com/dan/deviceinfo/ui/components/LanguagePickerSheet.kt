@@ -94,11 +94,7 @@ fun LanguagePickerSheet(
                     },
                     shapes = ListItemDefaults.segmentedShapes(index = 0, count = totalOptions),
                     colors = ListItemDefaults.segmentedColors(
-                        containerColor = if (isSystemSelected) {
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainer
-                        }
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer
                     ),
                     trailingContent = {
                         if (isSystemSelected) {
@@ -131,11 +127,7 @@ fun LanguagePickerSheet(
                         },
                         shapes = ListItemDefaults.segmentedShapes(index = index + 1, count = totalOptions),
                         colors = ListItemDefaults.segmentedColors(
-                            containerColor = if (isSelected) {
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainer
-                            }
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer
                         ),
                         trailingContent = {
                             if (isSelected) {

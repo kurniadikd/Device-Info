@@ -34,10 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import java.util.Locale
-import com.dan.deviceinfo.ui.navigation.SegmentedEntry
-import com.dan.deviceinfo.ui.navigation.collapsibleSegmentedSection
-import com.dan.deviceinfo.ui.navigation.copyTextToClipboard
-
 private data class CameraSpecItem(
     val label: String,
     val value: String
@@ -104,7 +100,7 @@ fun CameraScreen(modifier: Modifier = Modifier) {
                 SegmentedListItem(
                     selected = isSelected,
                     onClick = { selectedCameraId = camera.id },
-                    onLongClick = { copyTextToClipboard(context, camera.title, camera.subtitle) },
+                    onLongClick = { copyCameraValue(context, camera.title, camera.subtitle) },
                     shapes = ListItemDefaults.segmentedShapes(index = index, count = cameras.size),
                     colors = ListItemDefaults.colors(
                         containerColor = if (isSelected) {
@@ -137,7 +133,8 @@ fun CameraScreen(modifier: Modifier = Modifier) {
             cameraSpecSection(
                 context = context,
                 title = "Resolusi Didukung (JPEG)",
-                items = selectedCamera.resolutionItems
+                items = selectedCamera.resolutionItems,
+                addBottomSpacer = false
             )
         }
     }
@@ -146,14 +143,50 @@ fun CameraScreen(modifier: Modifier = Modifier) {
 private fun LazyListScope.cameraSpecSection(
     context: Context,
     title: String,
-    items: List<CameraSpecItem>
+    items: List<CameraSpecItem>,
+    addBottomSpacer: Boolean = true
 ) {
-    collapsibleSegmentedSection(
-        context = context,
-        title = title,
-        items = items.map { SegmentedEntry(title = it.label, supporting = it.value, copyText = it.value) },
-        initiallyExpanded = !title.startsWith("Resolusi")
-    )
+    item(key = "header_$title") {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(
+                PaddingValues(
+                    top = ListItemDefaults.ContentPadding.calculateTopPadding(),
+                    bottom = ListItemDefaults.SegmentedGap
+                )
+            )
+        )
+    }
+
+    itemsIndexed(
+        items = items,
+        key = { index, item -> "${title}_${index}_${item.label}" }
+    ) { index, item ->
+        SegmentedListItem(
+            onClick = { copyCameraValue(context, item.label, item.value) },
+            onLongClick = { copyCameraValue(context, item.label, item.value) },
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
+            colors = ListItemDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+            supportingContent = { Text(item.value) },
+            content = { Text(item.label) }
+        )
+    }
+
+    if (addBottomSpacer) {
+        item(key = "spacer_$title") {
+            Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
+        }
+    }
+}
+
+private fun copyCameraValue(context: Context, label: String, text: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
 }
 
 private fun readAllCameras(context: Context): List<CameraDeviceInfo> {

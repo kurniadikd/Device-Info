@@ -13,6 +13,8 @@ import android.net.NetworkCapabilities
 import android.net.wifi.ScanResult
 import android.net.wifi.WifiInfo
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -38,9 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import java.net.Inet4Address
 import java.net.Inet6Address
-import com.dan.deviceinfo.ui.navigation.SegmentedEntry
-import com.dan.deviceinfo.ui.navigation.collapsibleSegmentedSection
-
 private data class NetworkSpecItem(
     val label: String,
     val value: String,
@@ -85,7 +84,7 @@ fun NetworkScreen(modifier: Modifier = Modifier) {
                 networkChangeTick++
             }
         }
-        connectivityManager?.registerDefaultNetworkCallback(callback)
+        connectivityManager?.registerDefaultNetworkCallback(callback, Handler(Looper.getMainLooper()))
         onDispose {
             connectivityManager?.unregisterNetworkCallback(callback)
         }
@@ -114,22 +113,57 @@ fun NetworkScreen(modifier: Modifier = Modifier) {
     ) {
         networkSpecSection(context = context, title = "Alamat & Rute", items = state.addressItems)
         networkSpecSection(context = context, title = "Detail Tautan & Wi-Fi", items = state.wifiItems)
-        networkSpecSection(context = context, title = "Tindakan", items = actionItems)
+        networkSpecSection(context = context, title = "Tindakan", items = actionItems, addBottomSpacer = false)
     }
 }
 
 private fun LazyListScope.networkSpecSection(
     context: Context,
     title: String,
-    items: List<NetworkSpecItem>
+    items: List<NetworkSpecItem>,
+    addBottomSpacer: Boolean = true
 ) {
-    collapsibleSegmentedSection(
-        context = context,
-        title = title,
-        items = items.map {
-            SegmentedEntry(title = it.label, supporting = it.value, copyText = it.value, onClick = it.onClick)
+    item(key = "header_$title") {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(
+                PaddingValues(
+                    top = ListItemDefaults.ContentPadding.calculateTopPadding(),
+                    bottom = ListItemDefaults.SegmentedGap
+                )
+            )
+        )
+    }
+
+    itemsIndexed(
+        items = items,
+        key = { index, item -> "${title}_${index}_${item.label}" }
+    ) { index, item ->
+        SegmentedListItem(
+            onClick = { item.onClick?.invoke() ?: copyNetworkValue(context, item.label, item.value) },
+            onLongClick = { copyNetworkValue(context, item.label, item.value) },
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
+            colors = ListItemDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+            supportingContent = { Text(item.value) },
+            content = { Text(item.label) }
+        )
+    }
+
+    if (addBottomSpacer) {
+        item(key = "spacer_$title") {
+            Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
         }
-    )
+    }
+}
+
+private fun copyNetworkValue(context: Context, label: String, text: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
 }
 
 private fun readNetworkInfo(connectivityManager: ConnectivityManager?): NetworkInfoState {

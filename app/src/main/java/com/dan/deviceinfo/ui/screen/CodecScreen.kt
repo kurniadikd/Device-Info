@@ -11,6 +11,7 @@ import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,12 +20,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +34,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -101,150 +104,139 @@ fun CodecScreen(modifier: Modifier = Modifier) {
         containerColor = MaterialTheme.colorScheme.surfaceContainer
     )
 
-    var isHwExpanded by remember { mutableStateOf(true) }
-    var isListExpanded by remember { mutableStateOf(true) }
-
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = ListItemDefaults.ContentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
         item(key = "controls") {
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+            ) {
                 CodecDirection.entries.forEachIndexed { index, option ->
-                    SegmentedButton(
-                        selected = direction == option,
-                        onClick = { direction = option },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = CodecDirection.entries.size
-                        ),
-                        label = { Text(option.label) }
-                    )
+                    ToggleButton(
+                        checked = direction == option,
+                        onCheckedChange = { direction = option },
+                        shapes = when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            CodecDirection.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .semantics { role = Role.RadioButton }
+                    ) {
+                        Text(option.label, maxLines = 1)
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+            ) {
                 CodecMediaFilter.entries.forEachIndexed { index, option ->
-                    SegmentedButton(
-                        selected = mediaFilter == option,
-                        onClick = { mediaFilter = option },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = CodecMediaFilter.entries.size
-                        ),
-                        label = { Text(option.label) }
-                    )
+                    ToggleButton(
+                        checked = mediaFilter == option,
+                        onCheckedChange = { mediaFilter = option },
+                        shapes = when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            CodecMediaFilter.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .semantics { role = Role.RadioButton }
+                    ) {
+                        Text(option.label, maxLines = 1)
+                    }
                 }
             }
         }
-
-        val hwTotal = 1 + if (isHwExpanded) hardwareSupport.size else 0
 
         item(key = "header_hw") {
-            SegmentedListItem(
-                onClick = { isHwExpanded = !isHwExpanded },
-                shapes = ListItemDefaults.segmentedShapes(index = 0, count = hwTotal),
-                colors = ListItemDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    headlineColor = MaterialTheme.colorScheme.primary
-                ),
-                trailingContent = {
-                    Text(
-                        text = if (isHwExpanded) "−" else "+ ${hardwareSupport.size}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
+            Text(
+                text = "Dukungan Perangkat Keras (${direction.label})",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(
+                    PaddingValues(
+                        top = ListItemDefaults.ContentPadding.calculateTopPadding(),
+                        bottom = ListItemDefaults.SegmentedGap
                     )
-                },
-                content = {
-                    Text(
-                        text = "Dukungan Perangkat Keras (${direction.label})",
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                }
+                )
             )
         }
 
-        if (isHwExpanded) {
-            itemsIndexed(
-                items = hardwareSupport,
-                key = { _, item -> "hw_${item.name}" }
-            ) { index, item ->
-                SegmentedListItem(
-                    onClick = {},
-                    onLongClick = { copyCodecValue(context, item.name, item.status) },
-                    shapes = ListItemDefaults.segmentedShapes(index = index + 1, count = hwTotal),
-                    colors = itemColors,
-                    trailingContent = {
-                        Text(
-                            text = item.status,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (item.status == "HW") {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
-                    },
-                    content = { Text(item.name) }
-                )
-            }
+        itemsIndexed(
+            items = hardwareSupport,
+            key = { _, item -> "hw_${item.name}" }
+        ) { index, item ->
+            SegmentedListItem(
+                onClick = { copyCodecValue(context, item.name, item.status) },
+                onLongClick = { copyCodecValue(context, item.name, item.status) },
+                shapes = ListItemDefaults.segmentedShapes(index = index, count = hardwareSupport.size),
+                colors = itemColors,
+                trailingContent = {
+                    Text(
+                        text = item.status,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (item.status == "HW") {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                },
+                content = { Text(item.name) }
+            )
         }
 
-        val listTotal = 1 + if (isListExpanded) filteredCodecs.size else 0
+        item(key = "spacer_hw") {
+            Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
+        }
 
         item(key = "header_list") {
-            SegmentedListItem(
-                onClick = { isListExpanded = !isListExpanded },
-                shapes = ListItemDefaults.segmentedShapes(index = 0, count = listTotal),
-                colors = ListItemDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    headlineColor = MaterialTheme.colorScheme.primary
-                ),
-                trailingContent = {
-                    Text(
-                        text = if (isListExpanded) "−" else "+ ${filteredCodecs.size}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
+            Text(
+                text = "Daftar ${direction.label} (${filteredCodecs.size})",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(
+                    PaddingValues(
+                        top = ListItemDefaults.ContentPadding.calculateTopPadding(),
+                        bottom = ListItemDefaults.SegmentedGap
                     )
-                },
-                content = {
-                    Text(
-                        text = "Daftar ${direction.label} (${filteredCodecs.size})",
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                }
+                )
             )
         }
 
-        if (isListExpanded) {
-            itemsIndexed(
-                items = filteredCodecs,
-                key = { index, item -> "codec_${index}_${item.componentName}" }
-            ) { index, codec ->
-                val badge = if (codec.isHardware) "HW" else "SW"
-                val subtitle = "${codec.componentName}\n${codec.mimeTypes.joinToString(", ")}"
+        itemsIndexed(
+            items = filteredCodecs,
+            key = { index, item -> "codec_${index}_${item.componentName}" }
+        ) { index, codec ->
+            val badge = if (codec.isHardware) "HW" else "SW"
+            val subtitle = "${codec.componentName}\n${codec.mimeTypes.joinToString(", ")}"
 
-                SegmentedListItem(
-                    onClick = {},
-                    onLongClick = { copyCodecValue(context, codec.title, subtitle) },
-                    shapes = ListItemDefaults.segmentedShapes(index = index + 1, count = listTotal),
-                    colors = itemColors,
-                    supportingContent = { Text(subtitle) },
-                    trailingContent = {
-                        Text(
-                            text = badge,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (codec.isHardware) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
-                    },
-                    content = { Text(codec.title) }
-                )
-            }
+            SegmentedListItem(
+                onClick = { copyCodecValue(context, codec.title, subtitle) },
+                onLongClick = { copyCodecValue(context, codec.title, subtitle) },
+                shapes = ListItemDefaults.segmentedShapes(index = index, count = filteredCodecs.size),
+                colors = itemColors,
+                supportingContent = { Text(subtitle) },
+                trailingContent = {
+                    Text(
+                        text = badge,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (codec.isHardware) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                },
+                content = { Text(codec.title) }
+            )
         }
     }
 }

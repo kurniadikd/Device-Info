@@ -46,15 +46,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.unit.dp
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.roundToInt
-import com.dan.deviceinfo.ui.navigation.SegmentedEntry
-import com.dan.deviceinfo.ui.navigation.collapsibleSegmentedSection
-
 private data class BatterySpecItem(
     val label: String,
     val value: String,
@@ -103,9 +101,11 @@ fun BatteryScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
-        val sticky = context.registerReceiver(
+        val sticky = ContextCompat.registerReceiver(
+            context,
             batteryReceiver,
-            IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+            IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+            ContextCompat.RECEIVER_EXPORTED
         )
         if (sticky != null) {
             broadcastState = parseBatteryIntent(sticky)
@@ -116,9 +116,11 @@ fun BatteryScreen(modifier: Modifier = Modifier) {
                 isPowerSaveMode = powerManager?.isPowerSaveMode == true
             }
         }
-        context.registerReceiver(
+        ContextCompat.registerReceiver(
+            context,
             powerSaveReceiver,
-            IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+            IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+            ContextCompat.RECEIVER_EXPORTED
         )
 
         onDispose {
@@ -234,20 +236,59 @@ fun BatteryScreen(modifier: Modifier = Modifier) {
     ) {
         batterySpecSection(context = context, title = "Status Baterai", items = statusItems)
         batterySpecSection(context = context, title = "Arus & Daya", items = powerItems)
-        batterySpecSection(context = context, title = "Kapasitas & Kesehatan", items = capacityItems)
+        batterySpecSection(context = context, title = "Kapasitas & Kesehatan", items = capacityItems, addBottomSpacer = false)
     }
 }
 
 private fun LazyListScope.batterySpecSection(
     context: Context,
     title: String,
-    items: List<BatterySpecItem>
+    items: List<BatterySpecItem>,
+    addBottomSpacer: Boolean = true
 ) {
-    collapsibleSegmentedSection(
-        context = context,
-        title = title,
-        items = items.map { SegmentedEntry(title = it.label, supporting = it.value, copyText = it.value) }
-    )
+    item(key = "header_$title") {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(
+                PaddingValues(
+                    top = ListItemDefaults.ContentPadding.calculateTopPadding(),
+                    bottom = ListItemDefaults.SegmentedGap
+                )
+            )
+        )
+    }
+
+    itemsIndexed(
+        items = items,
+        key = { index, item -> "${title}_${index}_${item.label}" }
+    ) { index, item ->
+        SegmentedListItem(
+            onClick = { copyBatteryValue(context, item.label, item.value) },
+            onLongClick = { copyBatteryValue(context, item.label, item.value) },
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
+            colors = ListItemDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+            supportingContent = { Text(item.value) },
+            trailingContent = item.infoTooltip?.let { tooltip ->
+                {
+                    BatteryInfoTooltipButton(
+                        title = item.label,
+                        description = tooltip
+                    )
+                }
+            },
+            content = { Text(item.label) }
+        )
+    }
+
+    if (addBottomSpacer) {
+        item(key = "spacer_$title") {
+            Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
+        }
+    }
 }
 
 @Composable

@@ -11,6 +11,7 @@ import android.opengl.GLES20
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
@@ -29,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
@@ -36,9 +39,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
-import com.dan.deviceinfo.ui.navigation.SegmentedEntry
-import com.dan.deviceinfo.ui.navigation.collapsibleSegmentedSection
-
 private data class CpuSpecItem(
     val label: String,
     val value: String
@@ -65,7 +65,7 @@ private data class CpuLiveState(
 @Composable
 fun CpuScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val staticInfo = remember { readCpuStaticInfo() }
+    var staticInfo by remember { mutableStateOf<CpuStaticInfo?>(null) }
 
     var gpuInfo by remember {
         mutableStateOf(GpuInfo(renderer = "-", vendor = "-", version = "-"))
@@ -73,16 +73,26 @@ fun CpuScreen(modifier: Modifier = Modifier) {
     var liveState by remember { mutableStateOf(CpuLiveState()) }
 
     LaunchedEffect(Unit) {
+        staticInfo = withContext(Dispatchers.IO) { readCpuStaticInfo() }
         gpuInfo = withContext(Dispatchers.Default) { readGpuInfo() }
     }
 
-    LaunchedEffect(staticInfo.coreCount) {
+    val loadedStatic = staticInfo
+    LaunchedEffect(loadedStatic?.coreCount) {
+        val count = loadedStatic?.coreCount ?: return@LaunchedEffect
         while (true) {
             liveState = withContext(Dispatchers.IO) {
-                readCpuLiveState(staticInfo.coreCount)
+                readCpuLiveState(count)
             }
             delay(1000L)
         }
+    }
+
+    if (loadedStatic == null) {
+        Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularWavyProgressIndicator()
+        }
+        return
     }
 
     val gpuItems = remember(gpuInfo, liveState.gpuLoad, liveState.gpuClock) {
@@ -95,8 +105,8 @@ fun CpuScreen(modifier: Modifier = Modifier) {
         )
     }
 
-    val frequencyItems = remember(staticInfo.frequencyRangeItems, liveState.coreFreqs) {
-        staticInfo.frequencyRangeItems + liveState.coreFreqs
+    val frequencyItems = remember(loadedStatic.frequencyRangeItems, liveState.coreFreqs) {
+        loadedStatic.frequencyRangeItems + liveState.coreFreqs
     }
 
     LazyColumn(
@@ -104,22 +114,59 @@ fun CpuScreen(modifier: Modifier = Modifier) {
         contentPadding = ListItemDefaults.ContentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
-        cpuSpecSection(context = context, title = "Prosesor & Topologi", items = staticInfo.processorItems)
+        cpuSpecSection(context = context, title = "Prosesor & Topologi", items = loadedStatic.processorItems)
         cpuSpecSection(context = context, title = "Frekuensi CPU", items = frequencyItems)
-        cpuSpecSection(context = context, title = "Grafis (GPU)", items = gpuItems)
+        cpuSpecSection(context = context, title = "Grafis (GPU)", items = gpuItems, addBottomSpacer = false)
     }
 }
 
 private fun LazyListScope.cpuSpecSection(
     context: Context,
     title: String,
-    items: List<CpuSpecItem>
+    items: List<CpuSpecItem>,
+    addBottomSpacer: Boolean = true
 ) {
-    collapsibleSegmentedSection(
-        context = context,
-        title = title,
-        items = items.map { SegmentedEntry(title = it.label, supporting = it.value, copyText = it.value) }
-    )
+    item(key = "header_$title") {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(
+                PaddingValues(
+                    top = ListItemDefaults.ContentPadding.calculateTopPadding(),
+                    bottom = ListItemDefaults.SegmentedGap
+                )
+            )
+        )
+    }
+
+    itemsIndexed(
+        items = items,
+        key = { index, item -> "${title}_${index}_${item.label}" }
+    ) { index, item ->
+        SegmentedListItem(
+            onClick = { copyCpuValue(context, item.label, item.value) },
+            onLongClick = { copyCpuValue(context, item.label, item.value) },
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
+            colors = ListItemDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+            supportingContent = { Text(item.value) },
+            content = { Text(item.label) }
+        )
+    }
+
+    if (addBottomSpacer) {
+        item(key = "spacer_$title") {
+            Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
+        }
+    }
+}
+
+private fun copyCpuValue(context: Context, label: String, text: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
 }
 
 private fun readCpuStaticInfo(): CpuStaticInfo {

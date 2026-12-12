@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.unit.dp
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import kotlinx.coroutines.delay
@@ -69,7 +70,12 @@ fun ChargingTestScreen(
                 if (intent != null) batteryState = parseChargingIntent(intent)
             }
         }
-        val sticky = context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val sticky = ContextCompat.registerReceiver(
+            context,
+            receiver,
+            IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+            ContextCompat.RECEIVER_EXPORTED
+        )
         if (sticky != null) batteryState = parseChargingIntent(sticky)
         onDispose { context.unregisterReceiver(receiver) }
     }

@@ -216,7 +216,7 @@ fun CameraTestScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(MaterialTheme.colorScheme.scrim)
     ) {
         if (!hasPermission) {
             Column(
@@ -235,7 +235,7 @@ fun CameraTestScreen(
                 Text(
                     text = "Izin kamera diperlukan untuk menguji seluruh kamera dan rasio aspeknya.",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -249,7 +249,7 @@ fun CameraTestScreen(
         } else if (cameras.isEmpty()) {
             Text(
                 text = "Tidak ada kamera terdeteksi",
-                color = Color.White,
+                color = MaterialTheme.colorScheme.inverseOnSurface,
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.align(Alignment.Center)
             )
@@ -302,7 +302,7 @@ fun CameraTestScreen(
 
             errorMessage?.let { err ->
                 Surface(
-                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.92f),
+                    color = MaterialTheme.colorScheme.errorContainer,
                     shape = MaterialTheme.shapes.large,
                     modifier = Modifier
                         .align(Alignment.Center)
@@ -336,7 +336,7 @@ fun CameraTestScreen(
 
             // HUD ATAS MENGAMBANG
             Surface(
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.84f),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shape = MaterialTheme.shapes.large,
                 tonalElevation = 4.dp,
                 modifier = Modifier
@@ -511,7 +511,7 @@ fun CameraTestScreen(
             val activeCam = selectedCamera
             if (hasPermission && activeCam != null && activeCam.maxDigitalZoom > 1.05f) {
                 Surface(
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.84f),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     shape = CircleShape,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -550,7 +550,7 @@ fun CameraTestScreen(
                     onClick = onFail,
                     shapes = IconButtonDefaults.shapes(),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.9f),
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
                         contentColor = MaterialTheme.colorScheme.onErrorContainer
                     ),
                     modifier = Modifier.size(56.dp)
@@ -566,7 +566,7 @@ fun CameraTestScreen(
                     enabled = testedCameraIds.isNotEmpty(),
                     shapes = IconButtonDefaults.shapes(),
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
+                        containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
                     modifier = Modifier.size(56.dp)

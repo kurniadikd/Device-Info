@@ -46,7 +46,7 @@ fun TouchscreenTestScreen(
     BackHandler { onFail() }
 
     val filledColor = MaterialTheme.colorScheme.primary
-    val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
 
     fun markAt(offset: Offset) {
         if (canvasSize.width <= 0 || canvasSize.height <= 0) return
@@ -120,7 +120,7 @@ fun TouchscreenTestScreen(
             onClick = onFail,
             shapes = IconButtonDefaults.shapes(),
             colors = IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = MaterialTheme.colorScheme.onSurface
             ),
             modifier = Modifier

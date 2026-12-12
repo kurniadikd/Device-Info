@@ -14,6 +14,7 @@ import android.os.ext.SdkExtensions
 import android.system.Os
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
@@ -30,16 +32,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.TimeZone
 import java.util.UUID
-import com.dan.deviceinfo.ui.navigation.SegmentedEntry
-import com.dan.deviceinfo.ui.navigation.collapsibleSegmentedSection
 
 private data class SystemSpecItem(
     val label: String,
@@ -56,7 +60,7 @@ private data class SystemInfoState(
 @Composable
 fun SystemScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val staticState = remember { readSystemInfo(context) }
+    var staticState by remember { mutableStateOf<SystemInfoState?>(null) }
 
     var uptimeMillis by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     LaunchedEffect(Unit) {
@@ -66,8 +70,20 @@ fun SystemScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    val runtimeWithUptime = remember(staticState, uptimeMillis) {
-        staticState.runtimeItems + SystemSpecItem(
+    LaunchedEffect(context) {
+        staticState = withContext(Dispatchers.IO) { readSystemInfo(context) }
+    }
+
+    val loadedState = staticState
+    if (loadedState == null) {
+        Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularWavyProgressIndicator()
+        }
+        return
+    }
+
+    val runtimeWithUptime = remember(loadedState, uptimeMillis) {
+        loadedState.runtimeItems + SystemSpecItem(
             label = "Uptime Sistem",
             value = formatUptime(uptimeMillis)
         )
@@ -78,23 +94,60 @@ fun SystemScreen(modifier: Modifier = Modifier) {
         contentPadding = ListItemDefaults.ContentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
-        systemSpecSection(context = context, title = "Sistem Operasi", items = staticState.osItems)
+        systemSpecSection(context = context, title = "Sistem Operasi", items = loadedState.osItems)
         systemSpecSection(context = context, title = "Runtime & Lingkungan", items = runtimeWithUptime)
-        systemSpecSection(context = context, title = "Fitur Sistem", items = staticState.featureItems)
-        systemSpecSection(context = context, title = "DRM (Widevine CDM)", items = staticState.drmItems)
+        systemSpecSection(context = context, title = "Fitur Sistem", items = loadedState.featureItems)
+        systemSpecSection(context = context, title = "DRM (Widevine CDM)", items = loadedState.drmItems, addBottomSpacer = false)
     }
 }
 
 private fun LazyListScope.systemSpecSection(
     context: Context,
     title: String,
-    items: List<SystemSpecItem>
+    items: List<SystemSpecItem>,
+    addBottomSpacer: Boolean = true
 ) {
-    collapsibleSegmentedSection(
-        context = context,
-        title = title,
-        items = items.map { SegmentedEntry(title = it.label, supporting = it.value, copyText = it.value) }
-    )
+    item(key = "header_$title") {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(
+                PaddingValues(
+                    top = ListItemDefaults.ContentPadding.calculateTopPadding(),
+                    bottom = ListItemDefaults.SegmentedGap
+                )
+            )
+        )
+    }
+
+    itemsIndexed(
+        items = items,
+        key = { index, item -> "${title}_${index}_${item.label}" }
+    ) { index, item ->
+        SegmentedListItem(
+            onClick = { copySystemValue(context, item.label, item.value) },
+            onLongClick = { copySystemValue(context, item.label, item.value) },
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
+            colors = ListItemDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+            supportingContent = { Text(item.value) },
+            content = { Text(item.label) }
+        )
+    }
+
+    if (addBottomSpacer) {
+        item(key = "spacer_$title") {
+            Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
+        }
+    }
+}
+
+private fun copySystemValue(context: Context, label: String, text: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
 }
 
 private fun readSystemInfo(context: Context): SystemInfoState {
@@ -254,6 +307,9 @@ private fun readWidevineDrmInfo(): List<SystemSpecItem> {
         } finally {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 mediaDrm.close()
+            } else {
+                @Suppress("DEPRECATION")
+                mediaDrm.release()
             }
         }
     }.getOrElse {

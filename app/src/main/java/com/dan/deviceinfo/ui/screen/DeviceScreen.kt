@@ -35,8 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
-import com.dan.deviceinfo.ui.navigation.SegmentedEntry
-import com.dan.deviceinfo.ui.navigation.collapsibleSegmentedSection
 
 private data class DeviceSpecItem(
     val label: String,
@@ -114,28 +112,69 @@ fun DeviceScreen(modifier: Modifier = Modifier) {
     ) {
         deviceSpecSection(context = context, title = "Identitas Perangkat", items = identityItems)
         deviceSpecSection(context = context, title = "Hardware & Build", items = hardwareItems)
-        deviceSpecSection(context = context, title = "Telepon & Jaringan", items = telephonyItems)
+        deviceSpecSection(context = context, title = "Telepon & Jaringan", items = telephonyItems, addBottomSpacer = false)
     }
 }
 
 private fun LazyListScope.deviceSpecSection(
     context: Context,
     title: String,
-    items: List<DeviceSpecItem>
+    items: List<DeviceSpecItem>,
+    addBottomSpacer: Boolean = true
 ) {
-    collapsibleSegmentedSection(
-        context = context,
-        title = title,
-        items = items.map { item ->
-            SegmentedEntry(
-                title = item.label,
-                supporting = item.value,
-                copyText = item.value,
-                isHighlighted = item.isActionBanner,
-                onClick = item.onClick
+    item(key = "header_$title") {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(
+                PaddingValues(
+                    top = ListItemDefaults.ContentPadding.calculateTopPadding(),
+                    bottom = ListItemDefaults.SegmentedGap
+                )
+            )
+        )
+    }
+
+    itemsIndexed(
+        items = items,
+        key = { index, item -> "${title}_${index}_${item.label}" }
+    ) { index, item ->
+        val colors = if (item.isActionBanner) {
+            ListItemDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                headlineColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                supportingColor = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        } else {
+            ListItemDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
             )
         }
-    )
+
+        SegmentedListItem(
+            onClick = {
+                item.onClick?.invoke() ?: copyDeviceValue(context, item.label, item.value)
+            },
+            onLongClick = { copyDeviceValue(context, item.label, item.value) },
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
+            colors = colors,
+            supportingContent = { Text(item.value) },
+            content = { Text(item.label) }
+        )
+    }
+
+    if (addBottomSpacer) {
+        item(key = "spacer_$title") {
+            Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
+        }
+    }
+}
+
+private fun copyDeviceValue(context: Context, label: String, text: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
 }
 
 private fun readDeviceInfo(context: Context): DeviceInfoState {

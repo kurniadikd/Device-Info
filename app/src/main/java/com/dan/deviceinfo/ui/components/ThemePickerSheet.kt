@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
@@ -47,6 +48,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
@@ -166,12 +168,13 @@ fun ThemePickerSheet(
         mutableStateOf(!initialIsSystem && matchedPresetHue == null)
     }
 
-    val systemSeedColor = remember(context) {
+    val fallbackSeed = MaterialTheme.colorScheme.primary
+    val systemSeedColor = remember(context, fallbackSeed) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
                 androidx.compose.material3.dynamicLightColorScheme(context).primary
-            } catch (_: Exception) { Color(0xFF6750A4) }
-        } else { Color(0xFF6750A4) }
+            } catch (_: Exception) { fallbackSeed }
+        } else { fallbackSeed }
     }
 
     val currentSelectedColor = remember(isDefaultColor, hue, systemSeedColor) {
@@ -384,13 +387,18 @@ fun ThemePickerSheet(
                     ) {
                         AnimatedContent(targetState = isCustomActive, label = "customCheckTransition") { active ->
                             if (active) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(Color.Black.copy(alpha = 0.35f)),
-                                    contentAlignment = Alignment.Center
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.surface,
+                                    modifier = Modifier.size(28.dp)
                                 ) {
-                                    MaterialSymbol.Outlined.Rounded(icon = "check", size = 22.dp, tint = Color.White)
+                                    Box(contentAlignment = Alignment.Center) {
+                                        MaterialSymbol.Outlined.Rounded(
+                                            icon = "check",
+                                            size = 18.dp,
+                                            tint = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -400,7 +408,9 @@ fun ThemePickerSheet(
                     PRESET_HUES.forEach { (_, presetHue) ->
                         val isPresetActive = !isDefaultColor && !isCustomHueSelected && matchedPresetHue == presetHue
                         val circleColor = remember(presetHue) { hueSwatchColor(presetHue) }
-                        val checkTint = if (circleColor.luminance() > 0.45f) Color.Black else Color.White
+                        val lightTint = if (isDark) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surface
+                        val darkTint = if (isDark) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface
+                        val checkTint = if (circleColor.luminance() > 0.45f) darkTint else lightTint
                         val presetCornerRadius by animateDpAsState(
                             targetValue = if (isPresetActive) 22.dp else 12.dp,
                             animationSpec = motionScheme.defaultSpatialSpec(),
@@ -484,6 +494,9 @@ private fun CircularHuePickerDialog(
     var tempHue by remember { mutableFloatStateOf(currentHue) }
     val spectrum = remember { hueSpectrum() }
     val previewColor = remember(tempHue) { hueSwatchColor(tempHue) }
+    val ringOutlineColor = MaterialTheme.colorScheme.outlineVariant
+    val knobBorderColor = MaterialTheme.colorScheme.outline
+    val knobCenterColor = MaterialTheme.colorScheme.surface
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -537,7 +550,7 @@ private fun CircularHuePickerDialog(
                             )
                         }
                         drawCircle(
-                            color = Color.LightGray.copy(alpha = 0.5f),
+                            color = ringOutlineColor,
                             radius = ringRadius * 0.48f,
                             center = centerOffset,
                             style = Stroke(width = 1.5.dp.toPx())
@@ -551,8 +564,8 @@ private fun CircularHuePickerDialog(
                         val knobX = centerOffset.x + ringRadius * cos(knobAngleRad)
                         val knobY = centerOffset.y + ringRadius * sin(knobAngleRad)
                         val knobCenter = Offset(knobX, knobY)
-                        drawCircle(color = Color.Black.copy(alpha = 0.15f), radius = 12.dp.toPx(), center = knobCenter)
-                        drawCircle(color = Color.White, radius = 10.5.dp.toPx(), center = knobCenter)
+                        drawCircle(color = knobBorderColor, radius = 12.dp.toPx(), center = knobCenter)
+                        drawCircle(color = knobCenterColor, radius = 10.dp.toPx(), center = knobCenter)
                     }
                 }
             }

@@ -31,9 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.dan.deviceinfo.ui.navigation.SegmentedEntry
-import com.dan.deviceinfo.ui.navigation.collapsibleSegmentedSection
-
 private data class ConnectivitySpecItem(
     val label: String,
     val value: String,
@@ -62,22 +59,57 @@ fun ConnectivityScreen(modifier: Modifier = Modifier) {
         connectivitySpecSection(context = context, title = "Bluetooth", items = state.bluetoothItems)
         connectivitySpecSection(context = context, title = "NFC", items = state.nfcItems)
         connectivitySpecSection(context = context, title = "Ultra Wide Band", items = state.uwbItems)
-        connectivitySpecSection(context = context, title = "USB", items = state.usbItems)
+        connectivitySpecSection(context = context, title = "USB", items = state.usbItems, addBottomSpacer = false)
     }
 }
 
 private fun LazyListScope.connectivitySpecSection(
     context: Context,
     title: String,
-    items: List<ConnectivitySpecItem>
+    items: List<ConnectivitySpecItem>,
+    addBottomSpacer: Boolean = true
 ) {
-    collapsibleSegmentedSection(
-        context = context,
-        title = title,
-        items = items.map {
-            SegmentedEntry(title = it.label, supporting = it.value, copyText = it.value, onClick = it.onClick)
+    item(key = "header_$title") {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(
+                PaddingValues(
+                    top = ListItemDefaults.ContentPadding.calculateTopPadding(),
+                    bottom = ListItemDefaults.SegmentedGap
+                )
+            )
+        )
+    }
+
+    itemsIndexed(
+        items = items,
+        key = { index, item -> "${title}_${index}_${item.label}" }
+    ) { index, item ->
+        SegmentedListItem(
+            onClick = { item.onClick?.invoke() ?: copyConnectivityValue(context, item.label, item.value) },
+            onLongClick = { copyConnectivityValue(context, item.label, item.value) },
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
+            colors = ListItemDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+            supportingContent = { Text(item.value) },
+            content = { Text(item.label) }
+        )
+    }
+
+    if (addBottomSpacer) {
+        item(key = "spacer_$title") {
+            Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
         }
-    )
+    }
+}
+
+private fun copyConnectivityValue(context: Context, label: String, text: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
 }
 
 private fun readConnectivityInfo(context: Context): ConnectivityInfoState {

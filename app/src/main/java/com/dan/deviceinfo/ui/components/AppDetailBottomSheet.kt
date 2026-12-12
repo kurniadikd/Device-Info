@@ -20,14 +20,14 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,20 +44,18 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonGroup
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -71,14 +69,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import androidx.core.net.toUri
 import com.dan.deviceinfo.ui.screen.InstalledAppEntry
-import com.dan.deviceinfo.ui.navigation.SegmentedEntry
-import com.dan.deviceinfo.ui.navigation.collapsibleSegmentedSection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -133,8 +128,10 @@ fun AppDetailBottomSheet(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    val layoutDirection = LocalLayoutDirection.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
 
     var details by remember(app.packageName) { mutableStateOf<FullAppDetail?>(null) }
     var uninstallReasonDialog by remember { mutableStateOf<String?>(null) }
@@ -289,58 +286,43 @@ fun AppDetailBottomSheet(
                 }
             }
 
-            // 2. BUTTON GROUP STANDAR NATIVE M3 EXPRESSIVE
-            val buttonPadding = ButtonDefaults.ExtraSmallContentPadding
-            ButtonGroup(
-                overflowIndicator = { menuState ->
-                    ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
-                },
-                horizontalArrangement = ButtonGroupDefaults.HorizontalArrangement,
-                expandedRatio = ButtonGroupDefaults.ExpandedRatio,
-                verticalAlignment = Alignment.CenterVertically,
+            // 2. SEMUA TOMBOL AKSI DITAMPILKAN LANGSUNG TANPA MENU OVERFLOW
+            @OptIn(ExperimentalLayoutApi::class)
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 actions.forEach { action ->
-                    val interactionSource = MutableInteractionSource()
+                    val colors = when {
+                        action.isDestructive -> ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                        action.isBlocked -> ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        else -> ButtonDefaults.filledTonalButtonColors()
+                    }
 
-                    customItem(
-                        buttonGroupContent = {
-                            FilledTonalButton(
-                                onClick = action.onClick,
-                                enabled = action.enabled,
-                                shapes = ButtonDefaults.shapes(),
-                                contentPadding = buttonPadding,
-                                interactionSource = interactionSource,
-                                modifier = Modifier
-                                    .heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)
-                                    .animateWidth(
-                                        interactionSource = interactionSource,
-                                        compressionLimit = buttonPadding.calculateEndPadding(layoutDirection)
-                                    )
-                            ) {
-                                Text(
-                                    text = action.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    softWrap = false,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Visible
-                                )
-                            }
-                        },
-                        menuContent = { menuState ->
-                            DropdownMenuItem(
-                                text = { Text(action.label) },
-                                enabled = action.enabled,
-                                onClick = {
-                                    menuState.dismiss()
-                                    action.onClick()
-                                },
-                                interactionSource = interactionSource
-                            )
-                        }
-                    )
+                    FilledTonalButton(
+                        onClick = action.onClick,
+                        enabled = action.enabled,
+                        shapes = ButtonDefaults.shapes(),
+                        colors = colors,
+                        contentPadding = ButtonDefaults.ExtraSmallContentPadding,
+                        modifier = Modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)
+                    ) {
+                        Text(
+                            text = action.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            softWrap = false,
+                            maxLines = 1
+                        )
+                    }
                 }
             }
 
@@ -512,18 +494,50 @@ private fun LazyListScope.appDetailSection(
     title: String,
     items: List<AppDetailItem>
 ) {
-    collapsibleSegmentedSection(
-        context = context,
-        title = title,
-        items = items.map {
-            SegmentedEntry(
-                title = it.label,
-                supporting = it.value,
-                trailing = it.trailing,
-                copyText = it.value
+    if (items.isEmpty()) return
+
+    item(key = "header_$title") {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(
+                PaddingValues(
+                    top = ListItemDefaults.SegmentedGap,
+                    bottom = ListItemDefaults.SegmentedGap
+                )
             )
-        }
-    )
+        )
+    }
+
+    itemsIndexed(
+        items = items,
+        key = { index, item -> "${title}_${index}_${item.label}" }
+    ) { index, item ->
+        SegmentedListItem(
+            onClick = { copyToClipboard(context, item.label, item.value) },
+            onLongClick = { copyToClipboard(context, item.label, item.value) },
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
+            colors = ListItemDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+            supportingContent = { Text(item.value) },
+            trailingContent = item.trailing?.let {
+                {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            content = { Text(item.label) }
+        )
+    }
+
+    item(key = "spacer_$title") {
+        Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
+    }
 }
 
 private fun copyToClipboard(context: Context, label: String, text: String) {
@@ -742,10 +756,10 @@ private fun openAppSystemSettings(context: Context, packageName: String) {
 
 private fun openPlayStore(context: Context, packageName: String) {
     try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName")))
+        context.startActivity(Intent(Intent.ACTION_VIEW, "market://details?id=$packageName".toUri()))
     } catch (_: ActivityNotFoundException) {
         context.startActivity(
-            Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$packageName"))
+            Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$packageName".toUri())
         )
     }
 }

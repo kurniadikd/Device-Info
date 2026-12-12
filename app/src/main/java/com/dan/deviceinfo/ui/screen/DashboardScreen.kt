@@ -43,8 +43,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.dan.deviceinfo.ui.navigation.SegmentedEntry
-import com.dan.deviceinfo.ui.navigation.collapsibleSegmentedSection
 import com.dan.deviceinfo.ui.navigation.DeviceInfoTab
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -156,28 +154,68 @@ fun DashboardScreen(
     ) {
         segmentedSection(context = context, title = "Ringkasan Sistem", items = systemItems)
         segmentedSection(context = context, title = "Status CPU", items = cpuItems)
-        segmentedSection(context = context, title = "Perangkat & Diagnostik", items = overviewItems)
+        segmentedSection(context = context, title = "Perangkat & Diagnostik", items = overviewItems, addBottomSpacer = false)
     }
 }
 
 private fun LazyListScope.segmentedSection(
     context: Context,
     title: String,
-    items: List<DashboardItem>
+    items: List<DashboardItem>,
+    addBottomSpacer: Boolean = true
 ) {
-    collapsibleSegmentedSection(
-        context = context,
-        title = title,
-        items = items.map { item ->
-            SegmentedEntry(
-                title = item.title,
-                supporting = item.supporting,
-                trailing = item.trailing,
-                copyText = item.copyableText,
-                onClick = item.onClick
+    item(key = "header_$title") {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(
+                PaddingValues(
+                    top = ListItemDefaults.ContentPadding.calculateTopPadding(),
+                    bottom = ListItemDefaults.SegmentedGap
+                )
             )
+        )
+    }
+
+    itemsIndexed(
+        items = items,
+        key = { index, item -> "${title}_${index}_${item.title}" }
+    ) { index, item ->
+        SegmentedListItem(
+            onClick = {
+                item.onClick?.invoke() ?: copyDashboardValue(context, item.title, item.copyableText)
+            },
+            onLongClick = { copyDashboardValue(context, item.title, item.copyableText) },
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
+            colors = ListItemDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+            supportingContent = item.supporting?.let { { Text(it) } },
+            trailingContent = item.trailing?.let {
+                {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            content = { Text(item.title) }
+        )
+    }
+
+    if (addBottomSpacer) {
+        item(key = "spacer_$title") {
+            Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
         }
-    )
+    }
+}
+
+private fun copyDashboardValue(context: Context, label: String, text: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
 }
 
 private fun readDashboardStaticInfo(context: Context): DashboardStaticInfo {

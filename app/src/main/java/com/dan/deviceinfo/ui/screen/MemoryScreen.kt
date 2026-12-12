@@ -36,9 +36,6 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 import java.io.File
 import java.util.Locale
-import com.dan.deviceinfo.ui.navigation.SegmentedEntry
-import com.dan.deviceinfo.ui.navigation.collapsibleSegmentedSection
-
 private data class MemorySpecItem(
     val label: String,
     val value: String,
@@ -76,22 +73,57 @@ fun MemoryScreen(modifier: Modifier = Modifier) {
         memorySpecSection(context = context, title = "Memori (RAM)", items = state.ramItems)
         memorySpecSection(context = context, title = "Penyimpanan Internal", items = state.internalItems)
         memorySpecSection(context = context, title = "Swap / Zram", items = state.swapItems)
-        memorySpecSection(context = context, title = "Penyimpanan Eksternal", items = state.externalItems)
+        memorySpecSection(context = context, title = "Penyimpanan Eksternal", items = state.externalItems, addBottomSpacer = false)
     }
 }
 
 private fun LazyListScope.memorySpecSection(
     context: Context,
     title: String,
-    items: List<MemorySpecItem>
+    items: List<MemorySpecItem>,
+    addBottomSpacer: Boolean = true
 ) {
-    collapsibleSegmentedSection(
-        context = context,
-        title = title,
-        items = items.map {
-            SegmentedEntry(title = it.label, supporting = it.value, copyText = it.value, onClick = it.onClick)
+    item(key = "header_$title") {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(
+                PaddingValues(
+                    top = ListItemDefaults.ContentPadding.calculateTopPadding(),
+                    bottom = ListItemDefaults.SegmentedGap
+                )
+            )
+        )
+    }
+
+    itemsIndexed(
+        items = items,
+        key = { index, item -> "${title}_${index}_${item.label}" }
+    ) { index, item ->
+        SegmentedListItem(
+            onClick = { item.onClick?.invoke() ?: copyMemoryValue(context, item.label, item.value) },
+            onLongClick = { copyMemoryValue(context, item.label, item.value) },
+            shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
+            colors = ListItemDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+            supportingContent = { Text(item.value) },
+            content = { Text(item.label) }
+        )
+    }
+
+    if (addBottomSpacer) {
+        item(key = "spacer_$title") {
+            Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
         }
-    )
+    }
+}
+
+private fun copyMemoryValue(context: Context, label: String, text: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
 }
 
 private fun readMemoryInfo(context: Context): MemoryInfoState {
