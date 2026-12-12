@@ -53,4 +53,856 @@
     <string name="btn_pilih">Pilih</string>
     <string name="btn_buka">Buka</string>
     <string name="cd_back">Kembali</string>
+    <string name="status_active">Aktif</string>
+    <string name="btn_buy">Beli</string>
+    <string name="btn_watch_ad">Tonton Iklan</string>
+
+    <!-- Premium & Play Billing -->
+    <string name="settings_section_premium">Premium</string>
+    <string name="settings_premium_title">Dapatkan Premium</string>
+    <string name="settings_premium_sub">Maksimalkan akses fitur lengkap &amp; pengalaman bebas iklan</string>
+    <string name="settings_premium_active_title">Device Info Premium</string>
+    <string name="settings_premium_active_sub">Akses fitur lengkap aktif &amp; bebas iklan di seluruh aplikasi</string>
+    <string name="billing_product_unavailable">Produk belum tersedia. Pastikan Play Store terhubung.</string>
+    <string name="billing_premium_activated">Premium aktif! Semua fitur lengkap terbuka &amp; bebas iklan.</string>
+    <string name="billing_purchase_pending">Pembayaran sedang diproses oleh Google Play</string>
+
+    <!-- Iklan & Dialog Tema -->
+    <string name="ad_badge">Iklan</string>
+    <string name="ad_not_ready">Iklan belum siap, coba lagi sebentar</string>
+    <string name="theme_reward_dialog_title">Terapkan Tema Warna</string>
+    <string name="theme_reward_dialog_msg">Tonton iklan singkat untuk menerapkan tema warna ini, atau aktifkan Premium untuk akses fitur lengkap &amp; bebas iklan.</string>
+
+    <!-- App Detail Bottom Sheet -->
+    <string name="app_detail_tab_overview">Ringkasan</string>
+    <string name="app_detail_tab_permissions">Izin</string>
+    <string name="app_detail_tab_activities">Aktivitas</string>
+    <string name="app_detail_tab_services">Layanan</string>
+    <string name="app_detail_tab_receivers">Receiver</string>
+    <string name="app_detail_tab_providers">Provider</string>
+    <string name="app_detail_tab_signatures">Tanda Tangan</string>
+
+    <string name="app_detail_action_open">Buka</string>
+    <string name="app_detail_action_system_info">Info Sistem</string>
+    <string name="app_detail_action_extract_apk">Ekstrak APK</string>
+    <string name="app_detail_action_uninstall">Copot</string>
+    <string name="app_detail_action_data_usage">Penggunaan Data</string>
+    <string name="app_detail_action_play_store">Play Store</string>
+    <string name="app_detail_action_share">Bagikan</string>
+
+    <string name="app_detail_section_version">Versi &amp; Kompatibilitas</string>
+    <string name="app_detail_section_storage">File &amp; Penyimpanan</string>
+    <string name="app_detail_section_security">Status &amp; Keamanan</string>
+    <string name="app_detail_section_permissions">Izin yang Diminta</string>
+    <string name="app_detail_section_activities">Daftar Aktivitas</string>
+    <string name="app_detail_section_services">Daftar Layanan</string>
+    <string name="app_detail_section_receivers">Daftar Broadcast Receiver</string>
+    <string name="app_detail_section_providers">Daftar Content Provider</string>
+    <string name="app_detail_section_signatures">Sertifikat Penandatanganan</string>
+
+    <string name="app_detail_empty_permissions">Tidak ada izin yang diminta</string>
+    <string name="app_detail_empty_activities">Tidak ada aktivitas terdaftar</string>
+    <string name="app_detail_empty_services">Tidak ada layanan terdaftar</string>
+    <string name="app_detail_empty_receivers">Tidak ada receiver terdaftar</string>
+    <string name="app_detail_empty_providers">Tidak ada provider terdaftar</string>
+    <string name="app_detail_empty_signatures">Sertifikat tidak tersedia</string>
+
+    <string name="app_detail_dialog_uninstall_title">Tidak Dapat Mencopot Pemasangan</string>
+    <string name="app_detail_dialog_uninstall_close">Tutup</string>
+    <string name="app_detail_dialog_uninstall_open_system">Buka Info Sistem</string>
+
+    <string name="app_detail_msg_self_app">Aplikasi yang sedang aktif tidak dapat dicopot.</string>
+    <string name="app_detail_msg_system_app">Aplikasi sistem tidak dapat dicopot langsung. Anda dapat menonaktifkannya melalui Info Sistem.</string>
+    <string name="app_detail_msg_apk_not_accessible">File APK tidak dapat diakses</string>
+    <string name="app_detail_msg_apk_extracted">APK berhasil diekstrak!</string>
+    <string name="app_detail_msg_extract_failed">Gagal mengekstrak: %1$s</string>
+    <string name="app_detail_msg_no_launcher">Aplikasi tidak memiliki antarmuka utama</string>
+    <string name="app_detail_msg_uninstaller_failed">Gagal membuka pencopot aplikasi</string>
+    <string name="app_detail_share_chooser">Bagikan %1$s</string>
+
+    <string name="app_detail_item_app_version">Versi Aplikasi</string>
+    <string name="app_detail_item_target_sdk">Target SDK</string>
+    <string name="app_detail_item_min_sdk">Min SDK</string>
+    <string name="app_detail_item_first_installed">Pertama Dipasang</string>
+    <string name="app_detail_item_last_updated">Terakhir Diperbarui</string>
+    <string name="app_detail_item_installer_source">Sumber Pemasang</string>
+    <string name="app_detail_item_apk_size">Ukuran APK</string>
+    <string name="app_detail_item_app_type">Tipe Aplikasi</string>
+    <string name="app_detail_item_apk_path">Jalur APK</string>
+    <string name="app_detail_item_data_dir">Direktori Data</string>
+
+    <string name="app_detail_item_debuggable">Mode Debug</string>
+    <string name="app_detail_item_app_status">Status Aplikasi</string>
+    <string name="app_detail_item_uid">UID Linux</string>
+
+    <string name="app_detail_value_granted">Diizinkan</string>
+    <string name="app_detail_value_denied">Ditolak</string>
+    <string name="app_detail_value_exported">Diekspor</string>
+    <string name="app_detail_value_private">Privat</string>
+    <string name="app_detail_value_yes">Ya</string>
+    <string name="app_detail_value_no">Tidak</string>
+
+    <string name="app_detail_installer_play_store">Google Play Store</string>
+    <string name="app_detail_installer_package_installer">Pemasang Paket Sistem</string>
+    <string name="app_detail_installer_unknown">Tidak Diketahui / Prapasang</string>
+
+    <string name="certificate_prefix">Sertifikat #%1$d • </string>
+    <string name="certificate_sha256">SHA-256</string>
+    <string name="certificate_sha1">SHA-1</string>
+
+    <!-- Common -->
+    <string name="common_copied_toast">%1$s disalin</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_section_system">Ringkasan Sistem</string>
+    <string name="dashboard_section_cpu">Status CPU</string>
+    <string name="dashboard_section_overview">Perangkat &amp; Diagnostik</string>
+    <string name="dashboard_item_ram">RAM</string>
+    <string name="dashboard_item_storage">Penyimpanan Internal</string>
+    <string name="dashboard_item_battery">Baterai</string>
+    <string name="dashboard_item_core">Core %1$d</string>
+    <string name="dashboard_item_test">Tes</string>
+    <string name="dashboard_item_test_desc">Ketuk untuk menjalankan diagnostik hardware</string>
+    <string name="dashboard_item_display">Tampilan</string>
+    <string name="dashboard_item_sensor">Sensor</string>
+    <string name="dashboard_item_all_apps">Semua Aplikasi</string>
+    <string name="dashboard_ram_supporting">Digunakan: %1$s • Tersedia: %2$s • Total: %3$s</string>
+    <string name="dashboard_storage_supporting">Tersedia: %1$s • Total: %2$s</string>
+    <string name="dashboard_battery_supporting">Tegangan: %1$d mV • Suhu: %2$.1f °C</string>
+    <string name="dashboard_core_freq">%1$d MHz</string>
+    <string name="dashboard_idle">Siaga</string>
+
+    <!-- Device -->
+    <string name="device_section_identity">Identitas Perangkat</string>
+    <string name="device_section_hardware">Hardware &amp; Build</string>
+    <string name="device_section_telephony">Telepon &amp; Jaringan</string>
+    <string name="device_item_device_name">Nama Perangkat</string>
+    <string name="device_item_model">Model</string>
+    <string name="device_item_manufacturer">Produsen</string>
+    <string name="device_item_brand">Merek</string>
+    <string name="device_item_device">Perangkat</string>
+    <string name="device_item_board">Board</string>
+    <string name="device_item_hardware">Perangkat Keras</string>
+    <string name="device_item_android_id">ID Perangkat Android</string>
+    <string name="device_item_fingerprint">Sidik Jari Build</string>
+    <string name="device_item_eSIM">eSIM</string>
+    <string name="device_item_permission_title">Izin Telepon</string>
+    <string name="device_item_permission_value">Diperlukan untuk membaca jenis perangkat &amp; jaringan</string>
+    <string name="device_item_device_type">Jenis Perangkat</string>
+    <string name="device_item_network_type">Jenis Jaringan</string>
+    <string name="device_esim_supported">Didukung</string>
+    <string name="device_esim_not_supported">Tidak Didukung</string>
+    <string name="device_network_gsm">GSM</string>
+    <string name="device_network_sip">SIP</string>
+    <string name="device_network_none">Tidak Ada (Wi-Fi Only)</string>
+    <string name="device_network_other">Lainnya</string>
+    <string name="device_permission_required">Izin diperlukan</string>
+    <string name="device_network_iwlan">Wi-Fi Calling (IWLAN)</string>
+    <string name="device_network_unknown">Tidak Terhubung / Tidak Diketahui</string>
+    <string name="device_network_mobile">Jaringan Seluler</string>
+    <string name="btn_allow">Izinkan</string>
+
+    <!-- System -->
+    <string name="system_section_os">Sistem Operasi</string>
+    <string name="system_section_runtime">Runtime &amp; Lingkungan</string>
+    <string name="system_section_features">Fitur Sistem</string>
+    <string name="system_section_drm">DRM (Widevine CDM)</string>
+    <string name="system_uptime">Waktu Aktif Sistem</string>
+    <string name="system_uptime_format">%1$d hari, %2$02d:%3$02d:%4$02d</string>
+    <string name="system_item_android_version">Versi Android</string>
+    <string name="system_item_codename">Nama Kode</string>
+    <string name="system_item_api_level">Level API</string>
+    <string name="system_item_sdk_ext">Ekstensi SDK</string>
+    <string name="system_item_security_patch">Level Patch Keamanan</string>
+    <string name="system_item_play_update">Pembaruan Sistem Google Play</string>
+    <string name="system_item_build_number">Nomor Build</string>
+    <string name="system_item_kernel_arch">Arsitektur Kernel</string>
+    <string name="system_item_language">Bahasa</string>
+    <string name="system_item_timezone">Zona Waktu</string>
+    <string name="system_item_root_app">Aplikasi Manajemen Root</string>
+    <string name="system_item_seamless_update">Pembaruan Sistem A/B</string>
+    <string name="system_item_dynamic_partitions">Partisi Dinamis</string>
+    <string name="system_drm_status">Status DRM</string>
+    <string name="system_drm_unsupported">Widevine Tidak Didukung</string>
+    <string name="system_drm_read_error">Gagal membaca info DRM</string>
+    <string name="system_drm_vendor">Vendor</string>
+    <string name="system_drm_description">Keterangan</string>
+    <string name="system_drm_version">Versi</string>
+    <string name="system_drm_algorithm">Algoritma</string>
+    <string name="system_drm_security_level">Tingkat Keamanan</string>
+    <string name="system_drm_hdcp_max">Level HDCP Maks.</string>
+    <string name="common_supported">Didukung</string>
+    <string name="common_supported_version">Didukung (%1$s)</string>
+    <string name="common_not_supported">Tidak Didukung</string>
+    <string name="common_not_detected">Tidak Terdeteksi</string>
+    <string name="common_unknown">Tidak Diketahui</string>
+
+    <!-- CPU -->
+    <string name="cpu_section_processor">Prosesor &amp; Topologi</string>
+    <string name="cpu_section_frequency">Frekuensi CPU</string>
+    <string name="cpu_section_gpu">Grafis (GPU)</string>
+    <string name="cpu_gpu_renderer">GPU Renderer</string>
+    <string name="cpu_gpu_vendor">Vendor GPU</string>
+    <string name="cpu_gpu_version">Versi GPU</string>
+    <string name="cpu_gpu_load">Beban GPU (Load)</string>
+    <string name="cpu_gpu_frequency">Frekuensi GPU</string>
+    <string name="cpu_cluster_range">Rentang Cluster %1$d (%2$d Core)</string>
+    <string name="cpu_item_processor">Prosesor</string>
+    <string name="cpu_item_topology">Topologi</string>
+    <string name="cpu_item_revision">Revisi</string>
+    <string name="cpu_item_clock_range">Rentang Clock</string>
+    <string name="cpu_item_abi">ABI yang Didukung</string>
+    <string name="cpu_item_cpu_hardware">Perangkat Keras CPU</string>
+    <string name="cpu_item_cpu_type">Jenis CPU</string>
+    <string name="cpu_item_cpu_features">Fitur / Instruksi CPU</string>
+    <string name="cpu_item_core_freq">Frekuensi Core %1$d</string>
+    <string name="cpu_freq_unavailable">Siaga / Tidak Tersedia</string>
+
+    <!-- Battery -->
+    <string name="battery_section_status">Status Baterai</string>
+    <string name="battery_section_power">Arus &amp; Daya</string>
+    <string name="battery_section_capacity">Kapasitas &amp; Kesehatan</string>
+    <string name="battery_item_health">Kesehatan</string>
+    <string name="battery_item_level">Level</string>
+    <string name="battery_item_status">Status</string>
+    <string name="battery_item_power_source">Sumber Daya</string>
+    <string name="battery_item_technology">Teknologi</string>
+    <string name="battery_item_temperature">Suhu</string>
+    <string name="battery_item_power_saver">Penghemat Baterai</string>
+    <string name="battery_item_current_now">Arus Sesaat</string>
+    <string name="battery_item_current_avg">Arus Rata-rata</string>
+    <string name="battery_tooltip_current_avg">Nilai rata-rata aliran arus listrik untuk membaca kestabilan pengisian atau konsumsi daya.</string>
+    <string name="battery_item_power">Daya</string>
+    <string name="battery_item_voltage">Tegangan</string>
+    <string name="battery_item_estimated_time">Estimasi Waktu</string>
+    <string name="battery_item_health_percent">Kesehatan Baterai</string>
+    <string name="battery_tooltip_health">Estimasi rasio kapasitas penuh saat ini terhadap kapasitas desain pabrik. Android membatasi akses persentase kesehatan asli hanya untuk sistem.</string>
+    <string name="battery_item_cycle_count">Siklus Pengisian</string>
+    <string name="battery_item_charge_remaining">Muatan Tersisa</string>
+    <string name="battery_tooltip_charge_remaining">Jumlah muatan listrik yang masih tersimpan di baterai saat ini berdasarkan sensor pengukur daya.</string>
+    <string name="battery_item_estimated_capacity">Perkiraan Kapasitas</string>
+    <string name="battery_tooltip_estimated_capacity">Estimasi kapasitas penuh baterai saat ini yang dihitung dari muatan tersisa dibagi persentase level baterai.</string>
+    <string name="battery_item_design_capacity">Kapasitas Desain</string>
+    <string name="battery_tooltip_design_capacity">Kapasitas standar baterai bawaan pabrik yang tercatat pada profil daya sistem.</string>
+    <string name="battery_item_energy_remaining">Sisa Energi</string>
+    <string name="battery_cycle_format">%1$d kali</string>
+    <string name="battery_health_good">Baik</string>
+    <string name="battery_health_overheat">Terlalu Panas</string>
+    <string name="battery_health_dead">Rusak</string>
+    <string name="battery_health_over_voltage">Tegangan Berlebih</string>
+    <string name="battery_health_failure">Gagal</string>
+    <string name="battery_health_cold">Terlalu Dingin</string>
+    <string name="battery_level_critical">Kritis</string>
+    <string name="battery_level_low">Rendah</string>
+    <string name="battery_level_normal">Normal</string>
+    <string name="battery_level_high">Tinggi</string>
+    <string name="battery_level_full">Penuh</string>
+    <string name="battery_status_charging">Mengisi Daya</string>
+    <string name="battery_status_discharging">Mengosongkan Daya</string>
+    <string name="battery_status_not_charging">Tidak Mengisi Daya</string>
+    <string name="battery_status_full">Penuh</string>
+    <string name="battery_power_ac">Adaptor AC</string>
+    <string name="battery_power_wireless">Nirkabel</string>
+    <string name="battery_power_dock">Dock</string>
+    <string name="battery_power_battery">Baterai</string>
+    <string name="battery_calculating">Menghitung...</string>
+    <string name="battery_duration_hours">%1$dj %2$dm</string>
+    <string name="battery_duration_minutes">%1$d menit</string>
+    <string name="status_inactive">Nonaktif</string>
+
+    <!-- Network -->
+    <string name="network_section_address">Alamat &amp; Rute</string>
+    <string name="network_section_wifi">Detail Tautan &amp; Wi-Fi</string>
+    <string name="network_section_actions">Tindakan</string>
+    <string name="network_item_data_usage">Penggunaan Data</string>
+    <string name="network_item_data_usage_desc">Buka pengaturan penggunaan data sistem</string>
+    <string name="network_item_connection_status">Status Koneksi</string>
+    <string name="network_value_not_connected">Tidak Terhubung</string>
+    <string name="network_transport_cellular">Seluler</string>
+    <string name="network_transport_other">Lainnya</string>
+    <string name="network_item_connection_type">Jenis Koneksi</string>
+    <string name="network_item_ip">Alamat IP</string>
+    <string name="network_item_ipv6">Alamat IPv6</string>
+    <string name="network_item_gateway">Gateway</string>
+    <string name="network_item_subnetmask">Subnetmask</string>
+    <string name="network_item_dhcp_server">Server DHCP</string>
+    <string name="network_item_interface">Antarmuka</string>
+    <string name="network_item_link_speed">Kecepatan Link</string>
+    <string name="network_item_channel">Saluran</string>
+    <string name="network_item_frequency">Frekuensi</string>
+    <string name="network_item_wifi_standard">Standar WiFi</string>
+    <string name="network_item_security_type">Jenis Keamanan</string>
+
+    <!-- Connectivity -->
+    <string name="connectivity_item_wifi_standard">Standar WiFi</string>
+    <string name="connectivity_item_wifi_direct">WiFi Langsung</string>
+    <string name="connectivity_item_status">Status</string>
+    <string name="connectivity_item_bt_settings">Pengaturan Bluetooth</string>
+    <string name="connectivity_item_bt_settings_desc">Ketuk untuk membuka pengaturan Bluetooth</string>
+    <string name="connectivity_item_nfc_secure">NFC Aman</string>
+    <string name="connectivity_item_usb_accessory">Aksesori USB</string>
+    <string name="status_on">Hidup</string>
+    <string name="status_off">Mati</string>
+
+    <!-- Display -->
+    <string name="display_section_dimensions">Dimensi &amp; Refresh Rate</string>
+    <string name="display_section_hdr">HDR &amp; Warna</string>
+    <string name="display_section_settings">Pengaturan Layar</string>
+    <string name="display_item_resolution">Resolusi</string>
+    <string name="display_item_density">Kepadatan Layar</string>
+    <string name="display_item_font_scale">Skala Font</string>
+    <string name="display_item_physical_size">Ukuran Fisik</string>
+    <string name="display_item_aspect_ratio">Rasio Aspek</string>
+    <string name="display_item_refresh_active">Refresh Rate Aktif</string>
+    <string name="display_item_refresh_supported">Refresh Rate Didukung</string>
+    <string name="display_item_hdr">HDR</string>
+    <string name="display_item_hdr_capabilities">Kemampuan HDR</string>
+    <string name="display_item_wide_color_gamut">Gamut Warna Lebar</string>
+    <string name="display_item_brightness">Tingkat Kecerahan</string>
+    <string name="display_item_brightness_mode">Mode Kecerahan</string>
+    <string name="display_item_screen_timeout">Batas Waktu Layar</string>
+    <string name="display_item_orientation">Orientasi</string>
+    <string name="display_resolution_text">%1$d x %2$d Piksel (%3$s)</string>
+    <string name="display_physical_size">%1$.1f Inci</string>
+    <string name="display_hdr_supported">HDR Didukung</string>
+    <string name="display_brightness_auto">Otomatis</string>
+    <string name="display_brightness_manual">Manual</string>
+    <string name="display_orientation_portrait">Potret</string>
+    <string name="display_orientation_landscape">Lanskap</string>
+    <string name="display_timeout_format">%1$d Detik</string>
+
+    <!-- Memory -->
+    <string name="memory_section_ram">Memori (RAM)</string>
+    <string name="memory_section_internal">Penyimpanan Internal</string>
+    <string name="memory_section_external">Penyimpanan Eksternal</string>
+    <string name="memory_item_ram_usage">Penggunaan RAM</string>
+    <string name="memory_item_total_ram">Total RAM</string>
+    <string name="memory_item_used">Digunakan</string>
+    <string name="memory_item_cache">Cache</string>
+    <string name="memory_item_free">Tersedia</string>
+    <string name="memory_item_low_memory">Status Low Memory</string>
+    <string name="memory_item_internal_usage">Penggunaan Internal</string>
+    <string name="memory_item_total_data">Total (/data)</string>
+    <string name="memory_item_manage_storage">Kelola Ruang Penyimpanan</string>
+    <string name="memory_item_manage_storage_desc">Ketuk untuk membuka pengaturan penyimpanan sistem</string>
+    <string name="memory_item_swap_usage">Penggunaan Swap / Zram</string>
+    <string name="memory_item_swap_total">Total Swap / Zram</string>
+    <string name="memory_item_swap_status">Status Swap / Zram</string>
+    <string name="memory_value_swap_inactive">Tidak Aktif</string>
+    <string name="memory_item_external_usage">Penggunaan Eksternal</string>
+    <string name="memory_item_total_sd">Total SD Card</string>
+    <string name="memory_item_sd_status">Status SD Card</string>
+    <string name="memory_value_sd_unreadable">Tidak Dapat Dibaca</string>
+    <string name="memory_value_sd_not_present">Tidak Terpasang</string>
+
+    <!-- Thermal -->
+    <string name="thermal_category_memory">Memori</string>
+    <string name="thermal_category_battery">Baterai</string>
+    <string name="thermal_category_camera">Kamera</string>
+    <string name="thermal_category_other">Lainnya</string>
+    <string name="thermal_summary_status">Status Termal</string>
+    <string name="thermal_summary_primary_temp">Suhu Utama</string>
+    <string name="thermal_summary_sensors">Total Sensor Terbaca</string>
+    <string name="thermal_sensor_count">%1$d Sensor</string>
+    <string name="thermal_section_header">%1$s (%2$d Sensor)</string>
+    <string name="thermal_status_normal">Normal</string>
+    <string name="thermal_status_light">Ringan</string>
+    <string name="thermal_status_moderate">Sedang</string>
+    <string name="thermal_status_severe">Parah</string>
+    <string name="thermal_status_critical">Kritis</string>
+    <string name="thermal_status_emergency">Darurat</string>
+    <string name="thermal_status_shutdown">Mati Otomatis</string>
+
+    <!-- Codec -->
+    <string name="codec_direction_decoder">Dekoder</string>
+    <string name="codec_direction_encoder">Enkoder</string>
+    <string name="codec_filter_all">Semua</string>
+    <string name="codec_filter_video">Video</string>
+    <string name="codec_filter_audio">Audio</string>
+    <string name="codec_header_hw">Dukungan Perangkat Keras (%1$s)</string>
+    <string name="codec_header_list">Daftar %1$s (%2$d)</string>
+    <string name="codec_not_supported">Tidak Didukung</string>
+
+    <!-- Camera -->
+    <string name="camera_header_selector">Pilih Kamera (%1$d Terdeteksi)</string>
+    <string name="camera_no_camera">Tidak ada kamera terdeteksi</string>
+    <string name="camera_section_lens">Lensa &amp; Sensor (ID %1$s)</string>
+    <string name="camera_section_modes">Mode &amp; Kemampuan</string>
+    <string name="camera_section_resolution">Resolusi Didukung (JPEG)</string>
+    <string name="camera_facing_back">Belakang</string>
+    <string name="camera_facing_front">Depan</string>
+    <string name="camera_facing_external">Eksternal</string>
+    <string name="common_other">Lainnya</string>
+    <string name="camera_item_lens_facing">Penempatan Lensa</string>
+    <string name="camera_item_type">Tipe Kamera</string>
+    <string name="camera_type_logical">Logis (Utama)</string>
+    <string name="camera_type_physical">Fisik (Tambahan)</string>
+    <string name="camera_item_physical_ids">ID Fisik Terkait</string>
+    <string name="camera_item_aperture">Bukaan (Aperture)</string>
+    <string name="camera_item_focal_length">Panjang Fokal</string>
+    <string name="camera_item_iso">Rentang ISO</string>
+    <string name="camera_item_exposure">Rentang Eksposur</string>
+    <string name="camera_item_ois">Stabilisasi Optik (OIS)</string>
+    <string name="camera_item_eis">Stabilisasi Video (EIS)</string>
+    <string name="camera_item_flash">Flash Tersedia</string>
+    <string name="camera_item_max_zoom">Zoom Digital Maksimal</string>
+    <string name="camera_item_sensor_size">Ukuran Sensor</string>
+    <string name="camera_item_array_size">Ukuran Array Piksel</string>
+    <string name="camera_item_cfa">Filter Warna (CFA)</string>
+    <string name="camera_item_orientation">Orientasi Sensor</string>
+    <string name="camera_item_hw_level">Level Perangkat Keras</string>
+    <string name="camera_item_af_modes">Mode Fokus Otomatis</string>
+    <string name="camera_item_ae_modes">Mode Pencahayaan Otomatis</string>
+    <string name="camera_item_awb_modes">Mode Keseimbangan Putih</string>
+    <string name="camera_item_capabilities">Kemampuan Kamera</string>
+    <string name="common_yes">Ya</string>
+    <string name="common_no">Tidak</string>
+    <string name="camera_role_logical">Utama</string>
+    <string name="camera_role_physical">Fisik</string>
+    <string name="camera_value_auto">Otomatis</string>
+    <string name="camera_af_macro">Makro</string>
+    <string name="camera_af_video">Video Terus-menerus</string>
+    <string name="camera_af_picture">Gambar Terus-menerus</string>
+    <string name="camera_ae_flash_auto">Flash Otomatis</string>
+    <string name="camera_ae_flash_always">Selalu Flash</string>
+    <string name="camera_ae_flash_redeye">Red-eye Flash</string>
+    <string name="camera_awb_incandescent">Pijar</string>
+    <string name="camera_awb_fluorescent">Pendar</string>
+    <string name="camera_awb_warm_fluorescent">Pendar Hangat</string>
+    <string name="camera_awb_daylight">Siang Hari</string>
+    <string name="camera_awb_cloudy">Siang Berawan</string>
+    <string name="camera_awb_twilight">Senja</string>
+    <string name="camera_awb_shade">Tempat Teduh</string>
+    <string name="camera_cap_backward">Kompatibel Mundur</string>
+    <string name="camera_cap_manual_sensor">Sensor Manual</string>
+    <string name="camera_cap_manual_post">Pemrosesan Manual</string>
+    <string name="camera_cap_private_reproc">Pemrosesan Ulang Pribadi</string>
+    <string name="camera_cap_read_sensor">Baca Pengaturan Sensor</string>
+    <string name="camera_cap_burst">Tangkapan Beruntun</string>
+    <string name="camera_cap_yuv_reproc">Pemrosesan Ulang YUV</string>
+    <string name="camera_cap_multi_camera">Multi-Kamera Logis</string>
+    <string name="camera_mode_format">Mode %1$d</string>
+    <string name="camera_capability_format">Kapabilitas %1$d</string>
+
+    <!-- Sensors -->
+    <string name="sensors_header_summary">Ringkasan Sensor</string>
+    <string name="sensors_summary_text">%1$d sensor tersedia di perangkat ini</string>
+    <string name="sensors_total_label">Total Sensor</string>
+    <string name="sensors_item_available">Sensor Tersedia</string>
+    <string name="sensors_header_list">Daftar Sensor (%1$d)</string>
+    <string name="sensors_vendor_type">Vendor: %1$s • Jenis: %2$s</string>
+    <string name="sensors_specs">Daya: %1$.2f mA • Jangkauan: %2$.2f • Resolusi: %3$.4f • v%4$d</string>
+    <string name="sensors_live_xyz">Langsung: X=%1$.2f  Y=%2$.2f  Z=%3$.2f</string>
+    <string name="sensors_live_gyro">Langsung: X=%1$.2f rad/s  Y=%2$.2f rad/s  Z=%3$.2f rad/s</string>
+    <string name="sensors_live_mag">Langsung: X=%1$.1f µT  Y=%2$.1f µT  Z=%3$.1f µT</string>
+    <string name="sensors_live_light">Langsung: %1$.1f lux</string>
+    <string name="sensors_live_proximity">Langsung: %1$.1f cm</string>
+    <string name="sensors_live_pressure">Langsung: %1$.1f hPa</string>
+    <string name="sensors_live_humidity">Langsung: %1$.1f %%</string>
+    <string name="sensors_live_temperature">Langsung: %1$.1f °C</string>
+    <string name="sensors_live_steps">Langsung: %1$.0f langkah</string>
+    <string name="sensors_live_bpm">Langsung: %1$.0f bpm</string>
+    <string name="sensors_live_orientation">Langsung: Azimuth=%1$.1f  Pitch=%2$.1f  Roll=%3$.1f</string>
+    <string name="sensors_live_prefix">Langsung: </string>
+    <string name="sensor_type_accelerometer">AKSELEROMETER</string>
+    <string name="sensor_type_accelerometer_uncalibrated">AKSELEROMETER TIDAK TERKALIBRASI</string>
+    <string name="sensor_type_magnetic">MEDAN MAGNET</string>
+    <string name="sensor_type_magnetic_uncalibrated">MEDAN MAGNET TIDAK TERKALIBRASI</string>
+    <string name="sensor_type_gyroscope">GIROSKOP</string>
+    <string name="sensor_type_gyroscope_uncalibrated">GIROSKOP TIDAK TERKALIBRASI</string>
+    <string name="sensor_type_light">CAHAYA (TERANG)</string>
+    <string name="sensor_type_pressure">TEKANAN UDARA</string>
+    <string name="sensor_type_proximity">KEDEKATAN</string>
+    <string name="sensor_type_gravity">GRAVITASI</string>
+    <string name="sensor_type_linear_acceleration">AKSELERASI LINEAR</string>
+    <string name="sensor_type_rotation_vector">VEKTOR ROTASI</string>
+    <string name="sensor_type_game_rotation_vector">VEKTOR ROTASI GAME</string>
+    <string name="sensor_type_geomagnetic_rotation_vector">VEKTOR ROTASI GEOMAGNETIK</string>
+    <string name="sensor_type_humidity">KELEMBAPAN RELATIF</string>
+    <string name="sensor_type_ambient_temperature">SUHU LINGKUNGAN</string>
+    <string name="sensor_type_significant_motion">GERAKAN SIGNIFIKAN</string>
+    <string name="sensor_type_step_detector">DETEKTOR LANGKAH</string>
+    <string name="sensor_type_step_counter">JUMLAH LANGKAH</string>
+    <string name="sensor_type_heart_rate">DETAK JANTUNG</string>
+    <string name="sensor_type_pose_6dof">POSE 6DOF</string>
+    <string name="sensor_type_stationary_detect">DETEKSI STASIONER</string>
+    <string name="sensor_type_motion_detect">DETEKSI GERAKAN</string>
+    <string name="sensor_type_heart_beat">DETAK JANTUNG (BEAT)</string>
+    <string name="sensor_type_offbody_detect">DETEKSI TUBUH</string>
+    <string name="sensor_type_hinge_angle">SUDUT ENGSEL</string>
+    <string name="sensor_type_orientation">ORIENTASI</string>
+    <string name="sensor_type_tilt">DETEKTOR MIRING</string>
+    <string name="sensor_type_temperature">SUHU</string>
+    <string name="sensor_type_private">SENSOR PRIBADI</string>
+
+    <!-- Apps -->
+    <string name="apps_filter_user">Pengguna</string>
+    <string name="apps_filter_system">Sistem</string>
+    <string name="apps_filter_all">Semua</string>
+    <string name="apps_header_count">%1$s (%2$d)</string>
+    <string name="apps_version_api">%1$s\nVersi: %2$s • API %3$d</string>
+    <string name="app_copy_format">%1$s\nPaket: %2$s\nVersi: %3$s\nUkuran: %4$s\nTarget SDK: %5$d</string>
+
+    <!-- Tests -->
+    <string name="tests_header_interactive">Interaktif</string>
+    <string name="tests_unavailable_toast">%1$s tidak tersedia di perangkat ini</string>
+    <string name="tests_copy_text">%1$s • %2$s</string>
+    <string name="test_result_untested">Belum Diuji</string>
+    <string name="test_result_passed">Lulus</string>
+    <string name="test_result_failed">Gagal</string>
+    <string name="test_result_unavailable">Tidak Tersedia</string>
+    <string name="test_title_display">Tampilan</string>
+    <string name="test_desc_display">Verifikasi kejelasan warna &amp; piksel layar</string>
+    <string name="test_title_brightness">Kecerahan Layar</string>
+    <string name="test_desc_brightness">Uji responsivitas tingkat kecerahan layar</string>
+    <string name="test_title_multitouch">Multisentuh</string>
+    <string name="test_desc_multitouch">Dukungan sentuhan banyak jari</string>
+    <string name="test_title_touchscreen">Layar Sentuh</string>
+    <string name="test_desc_touchscreen">Responsivitas layar sentuh</string>
+    <string name="test_title_camera">Kamera</string>
+    <string name="test_desc_camera">Uji setiap lensa kamera secara individu</string>
+    <string name="test_title_flashlight">Senter</string>
+    <string name="test_desc_flashlight">Ketuk untuk menguji lampu senter</string>
+    <string name="test_title_loudspeaker">Loudspeaker</string>
+    <string name="test_desc_loudspeaker">Ketuk untuk menguji speaker utama</string>
+    <string name="test_title_earpiece">Speaker Telinga</string>
+    <string name="test_desc_earpiece">Dukungan speaker panggilan telepon</string>
+    <string name="test_title_headset">Headset &amp; Audio</string>
+    <string name="test_desc_headset">Deteksi audio eksternal &amp; uji stereo Kiri/Kanan</string>
+    <string name="test_title_microphone">Mikrofon</string>
+    <string name="test_desc_microphone">Dukungan perekaman suara mikrofon</string>
+    <string name="test_title_proximity">Kedekatan Telinga</string>
+    <string name="test_desc_proximity">Ketuk untuk menguji sensor jarak</string>
+    <string name="test_title_light">Sensor Cahaya</string>
+    <string name="test_desc_light">Ketuk untuk menguji sensor cahaya sekitar</string>
+    <string name="test_title_accelerometer">Akselerometer</string>
+    <string name="test_desc_accelerometer">Ketuk untuk menguji arah akselerasi</string>
+    <string name="test_title_gyroscope">Giroskop</string>
+    <string name="test_desc_gyroscope">Ketuk untuk menguji rotasi 3-sumbu</string>
+    <string name="test_title_compass">Kompas</string>
+    <string name="test_desc_compass">Ketuk untuk menguji arah &amp; medan magnet</string>
+    <string name="test_title_barometer">Barometer</string>
+    <string name="test_desc_barometer">Ketuk untuk menguji sensor tekanan udara</string>
+    <string name="test_title_step_counter">Penghitung Langkah</string>
+    <string name="test_desc_step_counter">Ketuk untuk menguji detektor langkah</string>
+    <string name="test_title_charging">Mengisi Daya</string>
+    <string name="test_desc_charging">Ketuk untuk memeriksa pengisian daya</string>
+    <string name="test_title_usb_otg">USB OTG</string>
+    <string name="test_desc_usb_otg">Deteksi perangkat eksternal via USB Host</string>
+    <string name="test_title_vibration">Getaran</string>
+    <string name="test_desc_vibration">Ketuk untuk menguji motor getar</string>
+    <string name="test_title_wifi">Wi-Fi</string>
+    <string name="test_desc_wifi">Uji status adaptor &amp; detail koneksi Wi-Fi</string>
+    <string name="test_title_bluetooth">Bluetooth</string>
+    <string name="test_desc_bluetooth">Ketuk untuk memeriksa adaptor Bluetooth</string>
+    <string name="test_title_gps">GPS &amp; GNSS</string>
+    <string name="test_desc_gps">Uji penguncian satelit &amp; koordinat lokasi</string>
+    <string name="test_title_nfc">NFC</string>
+    <string name="test_desc_nfc">Uji pembacaan kartu/tag NFC</string>
+    <string name="test_title_cellular">SIM &amp; Seluler</string>
+    <string name="test_desc_cellular">Periksa status kartu SIM &amp; jaringan seluler</string>
+    <string name="test_title_fingerprint">Tes Sidik Jari</string>
+    <string name="test_desc_fingerprint">Ketuk untuk memeriksa autentikasi sidik jari</string>
+    <string name="test_title_volume_buttons">Tombol Volume</string>
+    <string name="test_desc_volume_buttons">Verifikasi tombol fisik Volume Naik dan Turun</string>
+
+    <!-- Tests: Flashlight -->
+    <string name="flash_unavailable">Flash tidak tersedia</string>
+    <string name="flash_on">Senter menyala</string>
+    <string name="flash_off">Senter mati</string>
+    <string name="flash_hint">Ketuk ikon untuk menyalakan atau mematikan senter</string>
+
+    <!-- Tests: Vibration -->
+    <string name="vib_unavailable">Getaran tidak tersedia</string>
+    <string name="vib_active">Bergetar</string>
+    <string name="vib_stopped">Getaran berhenti</string>
+    <string name="vib_hint">Ketuk ikon untuk menguji atau menghentikan getaran</string>
+    <string name="vib_mode_pulse">Denyut</string>
+    <string name="vib_mode_steady">Stabil</string>
+
+    <!-- Tests: Display -->
+    <string name="disp_pattern_solid">Warna</string>
+    <string name="disp_pattern_solid_sub">5 warna solid</string>
+    <string name="disp_pattern_gradient">Gradien</string>
+    <string name="disp_pattern_gradient_sub">Peralihan warna halus</string>
+    <string name="disp_pattern_grid">Kisi</string>
+    <string name="disp_pattern_grid_sub">Garis lurus</string>
+    <string name="disp_pattern_gray">Abu-abu</string>
+    <string name="disp_pattern_gray_sub">Bercak tidak merata</string>
+    <string name="disp_pattern_checker">Pola papan catur</string>
+    <string name="disp_pattern_checker_sub">Ketajaman</string>
+    <string name="disp_pattern_burnin">Burn-in layar</string>
+    <string name="disp_pattern_burnin_sub">Gambar tertinggal</string>
+    <string name="disp_hint_progress">Ketuk untuk melanjutkan • %1$d dari %2$d</string>
+    <string name="disp_hint_done">Ketuk setelah selesai</string>
+    <string name="disp_prompt_pick">Ketuk salah satu pola di atas untuk menguji layar dalam mode penuh.</string>
+    <string name="disp_prompt_verify">Apakah layar menampilkan warna dan pola dengan sempurna?</string>
+
+    <!-- Tests: Accelerometer -->
+    <string name="accel_status_unavailable">Akselerometer tidak tersedia</string>
+    <string name="accel_status_working">Akselerometer berfungsi</string>
+    <string name="accel_prompt_done">Semua gerakan terdeteksi. Apakah sensor berfungsi?</string>
+    <string name="accel_prompt_todo">Lakukan semua gerakan di bawah. Ketuk Gagal jika tidak merespons.</string>
+    <string name="accel_detected">Terdeteksi</string>
+    <string name="accel_tilt_left">Miringkan ke kiri</string>
+    <string name="accel_tilt_left_desc">Sisi kiri menghadap ke bawah</string>
+    <string name="accel_tilt_right">Miringkan ke kanan</string>
+    <string name="accel_tilt_right_desc">Sisi kanan menghadap ke bawah</string>
+    <string name="accel_tilt_forward">Miringkan ke depan</string>
+    <string name="accel_tilt_forward_desc">Sisi atas menghadap ke bawah</string>
+    <string name="accel_tilt_backward">Miringkan ke belakang</string>
+    <string name="accel_tilt_backward_desc">Sisi bawah menghadap ke bawah</string>
+    <string name="accel_shake">Goyangkan</string>
+    <string name="accel_shake_desc">Goyangkan beberapa kali dengan cepat</string>
+
+    <!-- Tests: Gyroscope -->
+    <string name="gyro_status_done">Semua sumbu giroskop merespons</string>
+    <string name="gyro_status_prompt">Putar perangkat pada ketiga sumbu</string>
+    <string name="gyro_reading">Pembacaan: %1$s</string>
+    <string name="gyro_step_x">Miringkan ke depan/belakang (Sumbu X)</string>
+    <string name="gyro_step_y">Miringkan ke kiri/kanan (Sumbu Y)</string>
+    <string name="gyro_step_z">Putar searah/lawan jarum jam (Sumbu Z)</string>
+
+    <!-- Tests: Barometer -->
+    <string name="baro_pressure">Tekanan Udara (hPa)</string>
+    <string name="baro_pressure_atm">Tekanan Atmosfer (atm)</string>
+    <string name="baro_altitude">Estimasi Ketinggian</string>
+    <string name="baro_waiting">Menunggu...</string>
+    <string name="baro_reading_sensor">Membaca sensor...</string>
+    <string name="baro_sensor_name">Sensor Barometer</string>
+
+    <!-- Tests: Proximity -->
+    <string name="prox_near">Dekat</string>
+    <string name="prox_far">Jauh</string>
+    <string name="prox_reading">Pembacaan: %1$.1f cm</string>
+    <string name="prox_step_cover">Tutup bagian atas layar</string>
+    <string name="prox_step_cover_desc">Gunakan tangan Anda atau dekatkan ponsel ke telinga</string>
+    <string name="prox_step_away">Jauhkan tangan Anda</string>
+    <string name="prox_step_away_desc">Status seharusnya kembali ke Jauh</string>
+
+    <!-- Tests: Light Sensor -->
+    <string name="light_dark">Gelap</string>
+    <string name="light_dim">Redup</string>
+    <string name="light_bright">Terang</string>
+    <string name="light_very_bright">Sangat Terang</string>
+    <string name="light_prompt">Apakah sensor bereaksi terhadap gelap dan terang?</string>
+    <string name="light_minmax">Terendah %1$.1f lx • Tertinggi %2$.1f lx</string>
+    <string name="light_step_cover">Tutup sensor</string>
+    <string name="light_step_cover_desc">Letakkan jari Anda di bagian atas layar</string>
+    <string name="light_step_open">Buka sensor atau arahkan ke sumber cahaya</string>
+    <string name="light_step_open_desc">Gunakan lampu, jendela, atau senter dari ponsel lain</string>
+
+    <!-- Tests: Compass -->
+    <string name="compass_magnet_field">Medan magnet: %1$.1f µT</string>
+    <string name="compass_waiting">Menunggu pembacaan...</string>
+    <string name="compass_step_sensor">Sensor magnetometer aktif</string>
+    <string name="compass_step_rotate">Putar perangkat minimal 25°</string>
+    <string name="compass_rotated">Perubahan arah terdeteksi</string>
+    <string name="compass_flat">Putar ponsel secara mendatar</string>
+    <string name="compass_north">Utara</string>
+    <string name="compass_northeast">Timur Laut</string>
+    <string name="compass_east">Timur</string>
+    <string name="compass_southeast">Tenggara</string>
+    <string name="compass_south">Selatan</string>
+    <string name="compass_southwest">Barat Daya</string>
+    <string name="compass_west">Barat</string>
+    <string name="compass_northwest">Barat Laut</string>
+
+    <!-- Tests: Brightness -->
+    <string name="bright_step_low">Uji kecerahan rendah (≤ 25%)</string>
+    <string name="bright_step_low_desc">Geser slider ke kiri atau ketuk Redup</string>
+    <string name="bright_step_high">Uji kecerahan tinggi (≥ 80%)</string>
+    <string name="bright_step_high_desc">Geser slider ke kanan atau ketuk Maksimal</string>
+    <string name="bright_max">Maksimal</string>
+
+    <!-- Tests: Multitouch -->
+    <string name="multitouch_touches">Sentuhan: %1$d</string>
+    <string name="multitouch_max">Maksimal: %1$d</string>
+
+    <!-- Tests: Volume Buttons -->
+    <string name="vol_up_step">Tombol Volume Naik (+)</string>
+    <string name="vol_up_prompt">Tekan tombol Volume +</string>
+    <string name="vol_down_step">Tombol Volume Turun (-)</string>
+    <string name="vol_down_prompt">Tekan tombol Volume -</string>
+    <string name="vol_detected">Terdeteksi (%1$d kali)</string>
+
+    <!-- Tests: Earpiece -->
+    <string name="earpiece_volume">Volume panggilan</string>
+    <string name="earpiece_playing">Memutar melalui Speaker Telinga</string>
+
+    <!-- Tests: Loudspeaker -->
+    <string name="loudspeaker_volume">Volume media</string>
+    <string name="loudspeaker_playing">Memutar nada bawaan perangkat</string>
+
+    <!-- Tests: Headset -->
+    <string name="headset_device_wired">Headset Kabel (3.5mm)</string>
+    <string name="headset_device_wired_hp">Headphone Kabel</string>
+    <string name="headset_device_usb_c">Headset USB-C</string>
+    <string name="headset_device_usb">Audio USB</string>
+    <string name="headset_device_bt">Bluetooth (%1$s)</string>
+    <string name="headset_device_le">LE Audio (%1$s)</string>
+    <string name="headset_step_device">Perangkat audio eksternal</string>
+    <string name="headset_connect_prompt">Sambungkan headset 3.5mm / USB-C / Bluetooth</string>
+    <string name="headset_step_left">Uji suara kanal kiri</string>
+    <string name="headset_left_played">Nada kiri diputar</string>
+    <string name="headset_tap_left">Ketuk tombol Kiri</string>
+    <string name="headset_step_right">Uji suara kanal kanan</string>
+    <string name="headset_right_played">Nada kanan diputar</string>
+    <string name="headset_tap_right">Ketuk tombol Kanan</string>
+    <string name="headset_connected_count">%1$d Audio Eksternal Terhubung</string>
+    <string name="headset_none">Belum Ada Headset Terhubung</string>
+    <string name="headset_play_left">Putar Kiri</string>
+    <string name="headset_play_right">Putar Kanan</string>
+
+    <!-- Tests: Bluetooth -->
+    <string name="bt_step_found">Bluetooth ditemukan</string>
+    <string name="bt_hw_found">Ponsel memiliki perangkat keras Bluetooth</string>
+    <string name="bt_hw_missing">Hardware Bluetooth tidak ditemukan</string>
+    <string name="bt_step_enable">Mengaktifkan Bluetooth</string>
+    <string name="bt_done">Selesai</string>
+    <string name="bt_enable_hint">Ketuk tombol di bawah untuk mengaktifkan</string>
+    <string name="bt_step_active">Bluetooth aktif</string>
+    <string name="bt_working">Berfungsi</string>
+    <string name="bt_waiting">Menunggu</string>
+    <string name="bt_unavailable">Bluetooth tidak tersedia</string>
+    <string name="bt_checking">Memeriksa Bluetooth...</string>
+    <string name="bt_prompt_on">Bluetooth berhasil diaktifkan dan berfungsi.</string>
+    <string name="bt_prompt_off">Aktifkan Bluetooth untuk memverifikasi perangkat keras.</string>
+    <string name="bt_enable_button">Aktifkan Bluetooth</string>
+
+    <!-- Tests: Charging -->
+    <string name="charge_step_plug">Sambungkan pengisi daya</string>
+    <string name="charge_plugged">Pengisi daya tersambung • %1$s</string>
+    <string name="charge_wait_plug">Menunggu pengisi daya...</string>
+    <string name="charge_step_detected">Pengisian daya terdeteksi</string>
+    <string name="charge_charging_now">Ponsel menunjukkan daya sedang diisi</string>
+    <string name="charge_not_detected">Belum terdeteksi</string>
+    <string name="charge_step_current">Arus listrik mengalir</string>
+    <string name="charge_checking_current">Memeriksa arus listrik</string>
+    <string name="charge_status_ok">Pengisian daya berfungsi</string>
+    <string name="charge_status_checking">Memeriksa pengisian daya...</string>
+    <string name="charge_prompt_ok">Apakah pengisian daya berfungsi normal?</string>
+    <string name="charge_prompt_plug">Sambungkan pengisi daya. Ketuk Gagal jika tidak merespons.</string>
+    <string name="charge_source_ac">Adaptor AC</string>
+    <string name="charge_source_usb">Port USB</string>
+    <string name="charge_source_wireless">Nirkabel</string>
+    <string name="charge_source_dock">Dock</string>
+    <string name="charge_not_connected">Belum tersambung</string>
+
+    <!-- Tests: Fingerprint -->
+    <string name="fp_scan_prompt">Ketuk tombol di bawah untuk memindai sidik jari</string>
+    <string name="fp_not_enrolled_desc">Sensor tersedia, tetapi belum ada sidik jari terdaftar</string>
+    <string name="fp_no_sensor">Sensor sidik jari tidak ditemukan pada perangkat</string>
+    <string name="fp_prompt_unsupported">Autentikasi biometrik tidak didukung pada versi ini</string>
+    <string name="fp_prompt_subtitle">Sentuh sensor sidik jari perangkat</string>
+    <string name="fp_scan_cancelled">Pemindaian dibatalkan</string>
+    <string name="fp_auth_ok">Sidik jari berhasil diverifikasi</string>
+    <string name="fp_auth_fail">Sidik jari tidak cocok, coba lagi</string>
+    <string name="fp_scan_failed">Gagal memindai</string>
+    <string name="fp_prompt_open_failed">Gagal membuka dialog biometrik: %1$s</string>
+    <string name="fp_no_permission">Izin tidak tersedia</string>
+    <string name="fp_status_working">Sidik jari berfungsi</string>
+    <string name="fp_status_not_enrolled">Belum Terdaftar</string>
+    <string name="fp_status_sensor">Sensor Sidik Jari</string>
+    <string name="fp_scan_button">Pindai Sidik Jari</string>
+
+    <!-- Tests: Step Counter -->
+    <string name="step_permission_row">Berikan izin aktivitas fisik</string>
+    <string name="step_permission_granted">Izin diberikan</string>
+    <string name="step_permission_waiting">Menunggu izin</string>
+    <string name="step_walk_row">Berjalan untuk memicu sensor</string>
+    <string name="step_session_count">%1$d langkah sesi ini</string>
+    <string name="step_count_label">%1$d Langkah</string>
+    <string name="step_total_boot">Total sejak dinyalakan: %1$d</string>
+    <string name="step_permission_needed">Izin Aktivitas Fisik diperlukan untuk membaca sensor langkah.</string>
+    <string name="step_grant_button">Berikan Izin</string>
+
+    <!-- Tests: Microphone -->
+    <string name="mic_permission_needed">Izin mikrofon diperlukan</string>
+    <string name="mic_sound_detected">Suara Terdeteksi</string>
+    <string name="mic_sound_soft">Suara Pelan</string>
+    <string name="mic_silent">Hening</string>
+    <string name="mic_grant_button">Minta Izin Mikrofon</string>
+    <string name="mic_open_settings">Buka Pengaturan Aplikasi</string>
+
+    <!-- Tests: USB OTG -->
+    <string name="usb_connected_count">%1$d Perangkat USB Terhubung</string>
+    <string name="usb_connect_prompt">Hubungkan Perangkat USB OTG</string>
+    <string name="usb_wait_desc">Sambungkan flashdisk, mouse, atau DAC via OTG</string>
+    <string name="usb_waiting">Menunggu perangkat USB...</string>
+    <string name="usb_device_ids">VID %1$s • PID %2$s • %3$s</string>
+
+    <!-- Tests: NFC -->
+    <string name="nfc_step_active">NFC Aktif</string>
+    <string name="nfc_adapter_ready">Adaptor siap membaca</string>
+    <string name="nfc_disabled">NFC nonaktif</string>
+    <string name="nfc_step_tap">Tempelkan kartu/tag NFC</string>
+    <string name="nfc_uid">UID: %1$s (%2$s)</string>
+    <string name="nfc_tap_hint">Tempelkan e-Money / tag di belakang ponsel</string>
+    <string name="nfc_status_off">NFC Nonaktif</string>
+    <string name="nfc_status_detected">Tag NFC Terdeteksi</string>
+    <string name="nfc_status_waiting">Menunggu Tag NFC...</string>
+    <string name="nfc_enable_button">Aktifkan NFC</string>
+
+    <!-- Tests: Wi-Fi -->
+    <string name="wifi_adapter">Adapter Wi-Fi</string>
+    <string name="wifi_ssid_label">Jaringan (SSID)</string>
+    <string name="wifi_connected">Terhubung</string>
+    <string name="wifi_not_connected">Belum terhubung</string>
+    <string name="wifi_signal_label">Sinyal &amp; Kecepatan</string>
+    <string name="wifi_ip_label">Alamat IP</string>
+    <string name="wifi_status_off">Wi-Fi Nonaktif</string>
+    <string name="wifi_status_connected">Wi-Fi Terhubung</string>
+    <string name="wifi_status_on">Wi-Fi Aktif</string>
+    <string name="wifi_settings_button">Pengaturan Wi-Fi</string>
+    <string name="wifi_ssid_permission">Izin SSID</string>
+
+    <!-- Tests: Cellular -->
+    <string name="cell_need_permission">Butuh izin telepon</string>
+    <string name="cell_sim_label">Status SIM</string>
+    <string name="cell_operator_label">Operator Jaringan</string>
+    <string name="cell_data_label">Data Seluler</string>
+    <string name="cell_type_label">Tipe Jaringan</string>
+    <string name="cell_data_connected">Terhubung</string>
+    <string name="cell_data_inactive">Tidak aktif</string>
+    <string name="cell_show_type">Tampilkan Tipe Jaringan (5G/4G)</string>
+    <string name="cell_sim_ready">Kartu SIM Siap</string>
+    <string name="cell_sim_absent">SIM Tidak Terpasang</string>
+    <string name="cell_sim_pin">SIM Terkunci PIN</string>
+    <string name="cell_sim_puk">SIM Terkunci PUK</string>
+    <string name="cell_unknown">Status Tidak Diketahui</string>
+    <string name="cell_network_unknown">Tidak Diketahui</string>
+
+    <!-- Tests: GPS -->
+    <string name="gps_row_satellite">Satelit Terlihat</string>
+    <string name="gps_row_satellite_count">%1$d satelit</string>
+    <string name="gps_row_fix">Satelit Terkunci (Fix)</string>
+    <string name="gps_row_fix_count">%1$d digunakan</string>
+    <string name="gps_row_coords">Koordinat &amp; Akurasi</string>
+    <string name="gps_coords_format">%1$.5f, %2$.5f (±%3$.0fm)</string>
+    <string name="gps_searching_coords">Mencari koordinat...</string>
+    <string name="gps_permission_needed">Izin Lokasi Presisi diperlukan untuk membaca satelit GPS/GNSS.</string>
+    <string name="gps_grant_button">Berikan Izin Lokasi</string>
+    <string name="gps_disabled">Layanan Lokasi (GPS) sedang nonaktif.</string>
+    <string name="gps_enable_button">Aktifkan Lokasi</string>
+    <string name="gps_locked">Lokasi GPS Terkunci</string>
+    <string name="gps_scanning">Memindai Satelit GNSS...</string>
+
+    <!-- Tests: Camera -->
+    <string name="camera_permission_needed">Izin kamera diperlukan untuk menguji seluruh kamera dan rasio aspeknya.</string>
+    <string name="camera_grant_button">Berikan Izin Kamera</string>
+    <string name="camera_none">Tidak ada kamera terdeteksi</string>
+    <string name="camera_zoom">Zoom</string>
+    <string name="camera_open_failed">Kamera ID %1$s tidak dapat dibuka</string>
+    <string name="camera_open_id_failed">Gagal membuka kamera ID %1$s</string>
+    <string name="camera_init_failed">Gagal menginisialisasi kamera</string>
+    <string name="camera_cannot_open">Kamera tidak dapat dibuka</string>
+    <string name="camera_disconnected">Kamera terputus</string>
+    <string name="camera_error_id">Kesalahan kamera (%1$d) pada ID %2$s</string>
+    <string name="camera_session_failed">Konfigurasi sesi kamera gagal</string>
+    <string name="camera_facing_generic">Kamera</string>
+    <string name="camera_label_front">Depan • %1$s</string>
+    <string name="camera_label_main">Utama • %1$s</string>
+    <string name="camera_label_lens">Lensa • %1$s</string>
+    <string name="camera_title">Kamera %1$s (ID %2$s)</string>
 </resources>

@@ -45,8 +45,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 
 private data class BluetoothTestStep(
@@ -126,18 +128,18 @@ fun BluetoothTestScreen(
 
     val steps = listOf(
         BluetoothTestStep(
-            title = "Bluetooth ditemukan",
-            subtitle = if (step1Found) "Ponsel memiliki perangkat keras Bluetooth" else "Hardware Bluetooth tidak ditemukan",
+            title = stringResource(R.string.bt_step_found),
+            subtitle = if (step1Found) stringResource(R.string.bt_hw_found) else stringResource(R.string.bt_hw_missing),
             isDone = step1Found
         ),
         BluetoothTestStep(
-            title = "Mengaktifkan Bluetooth",
-            subtitle = if (step2Enabled) "Selesai" else "Ketuk tombol di bawah untuk mengaktifkan",
+            title = stringResource(R.string.bt_step_enable),
+            subtitle = if (step2Enabled) stringResource(R.string.bt_done) else stringResource(R.string.bt_enable_hint),
             isDone = step2Enabled
         ),
         BluetoothTestStep(
-            title = "Bluetooth aktif",
-            subtitle = if (step3Active) "Berfungsi" else "Menunggu",
+            title = stringResource(R.string.bt_step_active),
+            subtitle = if (step3Active) stringResource(R.string.bt_working) else stringResource(R.string.bt_waiting),
             isDone = step3Active
         )
     )
@@ -145,11 +147,11 @@ fun BluetoothTestScreen(
     val completedCount = steps.count { it.isDone }
 
     TestDetailScaffold(
-        title = "Bluetooth",
+        title = stringResource(R.string.test_title_bluetooth),
         promptText = if (isBluetoothOn) {
-            "Bluetooth berhasil diaktifkan dan berfungsi."
+            stringResource(R.string.bt_prompt_on)
         } else {
-            "Aktifkan Bluetooth untuk memverifikasi perangkat keras."
+            stringResource(R.string.bt_prompt_off)
         },
         isPassEnabled = isBluetoothOn,
         onBack = onBack,
@@ -193,9 +195,9 @@ fun BluetoothTestScreen(
 
             Text(
                 text = when {
-                    !hasHardware -> "Bluetooth tidak tersedia"
-                    isBluetoothOn -> "Bluetooth aktif"
-                    else -> "Memeriksa Bluetooth..."
+                    !hasHardware -> stringResource(R.string.bt_unavailable)
+                    isBluetoothOn -> stringResource(R.string.bt_step_active)
+                    else -> stringResource(R.string.bt_checking)
                 },
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(top = 14.dp)
@@ -240,7 +242,7 @@ fun BluetoothTestScreen(
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.padding(top = 16.dp)
                 ) {
-                    Text("Aktifkan Bluetooth")
+                    Text(stringResource(R.string.bt_enable_button))
                 }
             }
         }

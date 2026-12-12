@@ -17,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
+import com.dan.deviceinfo.ads.AdManager
+import com.dan.deviceinfo.billing.BillingManager
 import com.dan.deviceinfo.ui.navigation.AppNavigationScaffold
 import com.dan.deviceinfo.ui.theme.AppColorTheme
 import com.dan.deviceinfo.ui.theme.AppTheme
@@ -38,10 +40,21 @@ class MainActivity : ComponentActivity() {
         )
         Clarity.initialize(applicationContext, config)
 
+        // Initialize Google Play Billing
+        BillingManager.initialize(applicationContext)
+
+        // Initialize Google Mobile Ads Next-Gen SDK on background thread
+        AdManager.initialize(applicationContext)
+
         WindowCompat.enableEdgeToEdge(window)
         setContent {
             AppThemeWrapper()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        BillingManager.refresh()
     }
 
     @Composable

@@ -31,6 +31,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ads.AdUnitIds
+import com.dan.deviceinfo.ui.components.nativeAdSection
 private data class ConnectivitySpecItem(
     val label: String,
     val value: String,
@@ -56,6 +60,7 @@ fun ConnectivityScreen(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
         connectivitySpecSection(context = context, title = "Wi-Fi", items = state.wifiItems)
+        nativeAdSection(adUnitId = AdUnitIds.CONNECTIVITY)
         connectivitySpecSection(context = context, title = "Bluetooth", items = state.bluetoothItems)
         connectivitySpecSection(context = context, title = "NFC", items = state.nfcItems)
         connectivitySpecSection(context = context, title = "Ultra Wide Band", items = state.uwbItems)
@@ -88,7 +93,7 @@ private fun LazyListScope.connectivitySpecSection(
         key = { index, item -> "${title}_${index}_${item.label}" }
     ) { index, item ->
         SegmentedListItem(
-            onClick = { item.onClick?.invoke() ?: copyConnectivityValue(context, item.label, item.value) },
+            onClick = item.onClick ?: {},
             onLongClick = { copyConnectivityValue(context, item.label, item.value) },
             shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
             colors = ListItemDefaults.colors(
@@ -109,7 +114,7 @@ private fun LazyListScope.connectivitySpecSection(
 private fun copyConnectivityValue(context: Context, label: String, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(R.string.common_copied_toast, label), Toast.LENGTH_SHORT).show()
 }
 
 private fun readConnectivityInfo(context: Context): ConnectivityInfoState {
@@ -118,37 +123,39 @@ private fun readConnectivityInfo(context: Context): ConnectivityInfoState {
     val bluetoothAdapter = context.getSystemService(BluetoothManager::class.java)?.adapter
     val nfcAdapter = context.getSystemService(NfcManager::class.java)?.defaultAdapter
 
-    val wifiStandard = resolveMaxSupportedWifiStandard(wifiManager)
-    val wifiDirect = pm.hasSystemFeature(PackageManager.FEATURE_WIFI_DIRECT).toSupportedLabel()
-    val band5Ghz = (wifiManager?.is5GHzBandSupported == true).toSupportedLabel()
+    fun Boolean.supported() = if (this) context.getString(R.string.common_supported) else context.getString(R.string.common_not_supported)
+
+    val wifiStandard = resolveMaxSupportedWifiStandard(context, wifiManager)
+    val wifiDirect = pm.hasSystemFeature(PackageManager.FEATURE_WIFI_DIRECT).supported()
+    val band5Ghz = (wifiManager?.is5GHzBandSupported == true).supported()
     val band6Ghz = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        (wifiManager?.is6GHzBandSupported == true).toSupportedLabel()
+        (wifiManager?.is6GHzBandSupported == true).supported()
     } else {
-        "Tidak Didukung"
+        context.getString(R.string.common_not_supported)
     }
 
     val wifiItems = listOf(
-        ConnectivitySpecItem("Standar WiFi", wifiStandard),
-        ConnectivitySpecItem("WiFi Langsung", wifiDirect),
+        ConnectivitySpecItem(context.getString(R.string.connectivity_item_wifi_standard), wifiStandard),
+        ConnectivitySpecItem(context.getString(R.string.connectivity_item_wifi_direct), wifiDirect),
         ConnectivitySpecItem("5GHz", band5Ghz),
         ConnectivitySpecItem("6GHz", band6Ghz)
     )
 
     val btSupported = pm.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH) || bluetoothAdapter != null
     val btStatus = when {
-        bluetoothAdapter == null -> "Tidak Didukung"
-        bluetoothAdapter.isEnabled -> "Aktif"
-        else -> "Mati"
+        bluetoothAdapter == null -> context.getString(R.string.common_not_supported)
+        bluetoothAdapter.isEnabled -> context.getString(R.string.status_active)
+        else -> context.getString(R.string.status_off)
     }
-    val bleSupported = pm.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE).toSupportedLabel()
+    val bleSupported = pm.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE).supported()
 
     val bluetoothItems = listOf(
-        ConnectivitySpecItem("Bluetooth", btSupported.toSupportedLabel()),
-        ConnectivitySpecItem("Status", btStatus),
+        ConnectivitySpecItem("Bluetooth", if (btSupported) context.getString(R.string.common_supported) else context.getString(R.string.common_not_supported)),
+        ConnectivitySpecItem(context.getString(R.string.connectivity_item_status), btStatus),
         ConnectivitySpecItem("Bluetooth Low Energy (BLE)", bleSupported),
         ConnectivitySpecItem(
-            label = "Pengaturan Bluetooth",
-            value = "Ketuk untuk membuka pengaturan Bluetooth",
+            label = context.getString(R.string.connectivity_item_bt_settings),
+            value = context.getString(R.string.connectivity_item_bt_settings_desc),
             onClick = {
                 runCatching {
                     context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
@@ -159,44 +166,44 @@ private fun readConnectivityInfo(context: Context): ConnectivityInfoState {
 
     val nfcSupported = pm.hasSystemFeature(PackageManager.FEATURE_NFC) || nfcAdapter != null
     val nfcStatus = when {
-        nfcAdapter == null -> "Tidak Didukung"
-        nfcAdapter.isEnabled -> "Aktif"
-        else -> "Mati"
+        nfcAdapter == null -> context.getString(R.string.common_not_supported)
+        nfcAdapter.isEnabled -> context.getString(R.string.status_active)
+        else -> context.getString(R.string.status_off)
     }
     val secureNfc = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && nfcAdapter != null) {
-        nfcAdapter.isSecureNfcSupported.toSupportedLabel()
+        nfcAdapter.isSecureNfcSupported.supported()
     } else {
-        pm.hasSystemFeature(PackageManager.FEATURE_NFC_HOST_CARD_EMULATION).toSupportedLabel()
+        pm.hasSystemFeature(PackageManager.FEATURE_NFC_HOST_CARD_EMULATION).supported()
     }
 
     val nfcItems = listOf(
-        ConnectivitySpecItem("NFC", nfcSupported.toSupportedLabel()),
-        ConnectivitySpecItem("Status", nfcStatus),
-        ConnectivitySpecItem("NFC Aman", secureNfc)
+        ConnectivitySpecItem("NFC", if (nfcSupported) context.getString(R.string.common_supported) else context.getString(R.string.common_not_supported)),
+        ConnectivitySpecItem(context.getString(R.string.connectivity_item_status), nfcStatus),
+        ConnectivitySpecItem(context.getString(R.string.connectivity_item_nfc_secure), secureNfc)
     )
 
     val uwbSupported = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        pm.hasSystemFeature("android.hardware.uwb").toSupportedLabel()
+        pm.hasSystemFeature("android.hardware.uwb").supported()
     } else {
-        "Tidak Didukung"
+        context.getString(R.string.common_not_supported)
     }
     val uwbItems = listOf(
         ConnectivitySpecItem("Ultra Wide Band", uwbSupported)
     )
 
-    val usbHost = pm.hasSystemFeature(PackageManager.FEATURE_USB_HOST).toSupportedLabel()
-    val usbAccessory = pm.hasSystemFeature(PackageManager.FEATURE_USB_ACCESSORY).toSupportedLabel()
+    val usbHost = pm.hasSystemFeature(PackageManager.FEATURE_USB_HOST).supported()
+    val usbAccessory = pm.hasSystemFeature(PackageManager.FEATURE_USB_ACCESSORY).supported()
     val usbDebugging = if (
         Settings.Global.getInt(context.contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
     ) {
-        "Hidup"
+        context.getString(R.string.status_on)
     } else {
-        "Mati"
+        context.getString(R.string.status_off)
     }
 
     val usbItems = listOf(
         ConnectivitySpecItem("Host USB (OTG)", usbHost),
-        ConnectivitySpecItem("Aksesori USB", usbAccessory),
+        ConnectivitySpecItem(context.getString(R.string.connectivity_item_usb_accessory), usbAccessory),
         ConnectivitySpecItem("USB Debugging", usbDebugging)
     )
 
@@ -209,8 +216,8 @@ private fun readConnectivityInfo(context: Context): ConnectivityInfoState {
     )
 }
 
-private fun resolveMaxSupportedWifiStandard(wifiManager: WifiManager?): String {
-    if (wifiManager == null) return "Tidak Didukung"
+private fun resolveMaxSupportedWifiStandard(context: Context, wifiManager: WifiManager?): String {
+    if (wifiManager == null) return context.getString(R.string.common_not_supported)
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return "Wi-Fi 4 / 5"
 
     return when {
@@ -219,8 +226,9 @@ private fun resolveMaxSupportedWifiStandard(wifiManager: WifiManager?): String {
         wifiManager.isWifiStandardSupported(ScanResult.WIFI_STANDARD_11AC) -> "Wi-Fi 5"
         wifiManager.isWifiStandardSupported(ScanResult.WIFI_STANDARD_11N) -> "Wi-Fi 4"
         wifiManager.isWifiStandardSupported(ScanResult.WIFI_STANDARD_LEGACY) -> "Wi-Fi Legacy"
-        else -> "Tidak Diketahui"
+        else -> context.getString(R.string.common_unknown)
     }
 }
 
-private fun Boolean.toSupportedLabel(): String = if (this) "Didukung" else "Tidak Didukung"
+private fun Boolean.toSupportedLabel(context: Context): String =
+    if (this) context.getString(R.string.common_supported) else context.getString(R.string.common_not_supported)

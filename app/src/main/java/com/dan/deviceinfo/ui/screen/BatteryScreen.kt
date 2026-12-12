@@ -46,7 +46,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ads.AdUnitIds
+import com.dan.deviceinfo.ui.components.nativeAdSection
 import androidx.compose.ui.unit.dp
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import kotlinx.coroutines.delay
@@ -97,7 +101,7 @@ fun BatteryScreen(modifier: Modifier = Modifier) {
         val batteryReceiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
                 if (intent != null) {
-                    broadcastState = parseBatteryIntent(intent)
+                    broadcastState = parseBatteryIntent(context, intent)
                 }
             }
         }
@@ -108,7 +112,7 @@ fun BatteryScreen(modifier: Modifier = Modifier) {
             ContextCompat.RECEIVER_EXPORTED
         )
         if (sticky != null) {
-            broadcastState = parseBatteryIntent(sticky)
+            broadcastState = parseBatteryIntent(context, sticky)
         }
 
         val powerSaveReceiver = object : BroadcastReceiver() {
@@ -137,7 +141,7 @@ fun BatteryScreen(modifier: Modifier = Modifier) {
     }
 
     val liveState = remember(broadcastState, refreshTick) {
-        readLiveBatteryProperties(batteryManager, broadcastState)
+        readLiveBatteryProperties(context, batteryManager, broadcastState)
     }
 
     val healthPercentText = if (liveState.estimatedCapacityMah > 0 && systemCapacityMah > 0) {
@@ -150,79 +154,79 @@ fun BatteryScreen(modifier: Modifier = Modifier) {
     }
 
     val statusItems = listOf(
-        BatterySpecItem("Kesehatan", broadcastState.health),
+        BatterySpecItem(stringResource(R.string.battery_item_health), broadcastState.health),
         BatterySpecItem(
-            label = "Level",
+            label = stringResource(R.string.battery_item_level),
             value = broadcastState.capacityLevel?.let { "${broadcastState.levelPercent}% • $it" }
                 ?: "${broadcastState.levelPercent}%"
         ),
-        BatterySpecItem("Status", broadcastState.status),
-        BatterySpecItem("Sumber Daya", broadcastState.powerSource),
-        BatterySpecItem("Teknologi", broadcastState.technology),
+        BatterySpecItem(stringResource(R.string.battery_item_status), broadcastState.status),
+        BatterySpecItem(stringResource(R.string.battery_item_power_source), broadcastState.powerSource),
+        BatterySpecItem(stringResource(R.string.battery_item_technology), broadcastState.technology),
         BatterySpecItem(
-            label = "Suhu",
+            label = stringResource(R.string.battery_item_temperature),
             value = String.format(Locale.US, "%.1f °C", broadcastState.temperatureCelsius)
         ),
-        BatterySpecItem("Penghemat Baterai", if (isPowerSaveMode) "Aktif" else "Nonaktif")
+        BatterySpecItem(stringResource(R.string.battery_item_power_saver), if (isPowerSaveMode) context.getString(R.string.status_active) else context.getString(R.string.status_inactive))
     )
 
     val powerItems = buildList {
-        add(BatterySpecItem("Arus Sesaat", formatCurrentMa(liveState.currentNowMa)))
+        add(BatterySpecItem(stringResource(R.string.battery_item_current_now), formatCurrentMa(liveState.currentNowMa)))
         liveState.currentAvgMa?.let { avg ->
             add(
                 BatterySpecItem(
-                    label = "Arus Rata-rata",
+                    label = stringResource(R.string.battery_item_current_avg),
                     value = formatCurrentMa(avg),
-                    infoTooltip = "Nilai rata-rata aliran arus listrik untuk membaca kestabilan pengisian atau konsumsi daya."
+                    infoTooltip = context.getString(R.string.battery_tooltip_current_avg)
                 )
             )
         }
         add(
             BatterySpecItem(
-                label = "Daya",
+                label = stringResource(R.string.battery_item_power),
                 value = formatPowerWatt(liveState.powerWatt)
             )
         )
-        add(BatterySpecItem("Tegangan", "${broadcastState.voltageMv} mV"))
-        add(BatterySpecItem("Estimasi Waktu", liveState.chargeTimeRemaining))
+        add(BatterySpecItem(stringResource(R.string.battery_item_voltage), "${broadcastState.voltageMv} mV"))
+        add(BatterySpecItem(stringResource(R.string.battery_item_estimated_time), liveState.chargeTimeRemaining))
     }
 
     val capacityItems = buildList {
         add(
             BatterySpecItem(
-                label = "Kesehatan Baterai",
+                label = stringResource(R.string.battery_item_health_percent),
                 value = healthPercentText,
-                infoTooltip = "Perkiraan dari rasio perkiraan kapasitas penuh saat ini terhadap kapasitas desain pabrik. Android membatasi akses persentase kesehatan asli hanya untuk sistem."
+                infoTooltip = context.getString(R.string.battery_tooltip_health)
             )
         )
         if (broadcastState.cycleCount >= 0) {
-            add(BatterySpecItem("Siklus Pengisian", "${broadcastState.cycleCount} kali"))
+            add(BatterySpecItem(stringResource(R.string.battery_item_cycle_count), context.getString(R.string.battery_cycle_format, broadcastState.cycleCount)))
         }
         add(
             BatterySpecItem(
-                label = "Muatan Tersisa",
+                label = stringResource(R.string.battery_item_charge_remaining),
                 value = if (liveState.chargeCounterMah > 0) "${liveState.chargeCounterMah} mAh" else "-",
-                infoTooltip = "Jumlah muatan listrik yang masih tersimpan di baterai saat ini berdasarkan sensor pengukur daya."
+                infoTooltip = context.getString(R.string.battery_tooltip_charge_remaining)
             )
         )
         add(
             BatterySpecItem(
-                label = "Perkiraan Kapasitas",
+                label = stringResource(R.string.battery_item_estimated_capacity),
                 value = if (liveState.estimatedCapacityMah > 0) "${liveState.estimatedCapacityMah} mAh" else "-",
-                infoTooltip = "Estimasi kapasitas penuh baterai saat ini yang dihitung dari muatan tersisa dibagi persentase level baterai."
+                infoTooltip = context.getString(R.string.battery_tooltip_estimated_capacity)
             )
         )
         add(
             BatterySpecItem(
-                label = "Kapasitas Desain",
+                label = stringResource(R.string.battery_item_design_capacity),
                 value = if (systemCapacityMah > 0) "$systemCapacityMah mAh" else "-",
-                infoTooltip = "Kapasitas standar baterai bawaan pabrik yang tercatat pada profil daya sistem."
+                infoTooltip = context.getString(R.string.battery_tooltip_design_capacity)
             )
         )
         liveState.energyRemainingWh?.let { wh ->
             add(
                 BatterySpecItem(
-                    label = "Sisa Energi",
+                    label = stringResource(R.string.battery_item_energy_remaining),
                     value = String.format(Locale.US, "%.2f Wh", wh)
                 )
             )
@@ -234,9 +238,10 @@ fun BatteryScreen(modifier: Modifier = Modifier) {
         contentPadding = ListItemDefaults.ContentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
-        batterySpecSection(context = context, title = "Status Baterai", items = statusItems)
-        batterySpecSection(context = context, title = "Arus & Daya", items = powerItems)
-        batterySpecSection(context = context, title = "Kapasitas & Kesehatan", items = capacityItems, addBottomSpacer = false)
+        batterySpecSection(context = context, title = context.getString(R.string.battery_section_status), items = statusItems)
+        nativeAdSection(adUnitId = AdUnitIds.BATTERY)
+        batterySpecSection(context = context, title = context.getString(R.string.battery_section_power), items = powerItems)
+        batterySpecSection(context = context, title = context.getString(R.string.battery_section_capacity), items = capacityItems, addBottomSpacer = false)
     }
 }
 
@@ -265,7 +270,7 @@ private fun LazyListScope.batterySpecSection(
         key = { index, item -> "${title}_${index}_${item.label}" }
     ) { index, item ->
         SegmentedListItem(
-            onClick = { copyBatteryValue(context, item.label, item.value) },
+            onClick = {},
             onLongClick = { copyBatteryValue(context, item.label, item.value) },
             shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
             colors = ListItemDefaults.colors(
@@ -332,18 +337,18 @@ private fun BatteryInfoTooltipButton(
 private fun copyBatteryValue(context: Context, label: String, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(R.string.common_copied_toast, label), Toast.LENGTH_SHORT).show()
 }
 
-private fun parseBatteryIntent(intent: Intent): BatteryBroadcastState {
+private fun parseBatteryIntent(context: Context, intent: Intent): BatteryBroadcastState {
     val health = when (intent.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN)) {
-        BatteryManager.BATTERY_HEALTH_GOOD -> "Baik"
-        BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Terlalu Panas"
-        BatteryManager.BATTERY_HEALTH_DEAD -> "Rusak"
-        BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Tegangan Berlebih"
-        BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> "Gagal"
-        BatteryManager.BATTERY_HEALTH_COLD -> "Terlalu Dingin"
-        else -> "Tidak Diketahui"
+        BatteryManager.BATTERY_HEALTH_GOOD -> context.getString(R.string.battery_health_good)
+        BatteryManager.BATTERY_HEALTH_OVERHEAT -> context.getString(R.string.battery_health_overheat)
+        BatteryManager.BATTERY_HEALTH_DEAD -> context.getString(R.string.battery_health_dead)
+        BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> context.getString(R.string.battery_health_over_voltage)
+        BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> context.getString(R.string.battery_health_failure)
+        BatteryManager.BATTERY_HEALTH_COLD -> context.getString(R.string.battery_health_cold)
+        else -> context.getString(R.string.common_unknown)
     }
 
     val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
@@ -352,11 +357,11 @@ private fun parseBatteryIntent(intent: Intent): BatteryBroadcastState {
 
     val capacityLevel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
         when (intent.getIntExtra(BatteryManager.EXTRA_CAPACITY_LEVEL, BatteryManager.BATTERY_CAPACITY_LEVEL_UNKNOWN)) {
-            BatteryManager.BATTERY_CAPACITY_LEVEL_CRITICAL -> "Kritis"
-            BatteryManager.BATTERY_CAPACITY_LEVEL_LOW -> "Rendah"
-            BatteryManager.BATTERY_CAPACITY_LEVEL_NORMAL -> "Normal"
-            BatteryManager.BATTERY_CAPACITY_LEVEL_HIGH -> "Tinggi"
-            BatteryManager.BATTERY_CAPACITY_LEVEL_FULL -> "Penuh"
+            BatteryManager.BATTERY_CAPACITY_LEVEL_CRITICAL -> context.getString(R.string.battery_level_critical)
+            BatteryManager.BATTERY_CAPACITY_LEVEL_LOW -> context.getString(R.string.battery_level_low)
+            BatteryManager.BATTERY_CAPACITY_LEVEL_NORMAL -> context.getString(R.string.battery_level_normal)
+            BatteryManager.BATTERY_CAPACITY_LEVEL_HIGH -> context.getString(R.string.battery_level_high)
+            BatteryManager.BATTERY_CAPACITY_LEVEL_FULL -> context.getString(R.string.battery_level_full)
             else -> null
         }
     } else {
@@ -365,21 +370,21 @@ private fun parseBatteryIntent(intent: Intent): BatteryBroadcastState {
 
     val statusCode = intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
     val status = when (statusCode) {
-        BatteryManager.BATTERY_STATUS_CHARGING -> "Mengisi Daya"
-        BatteryManager.BATTERY_STATUS_DISCHARGING -> "Mengosongkan Daya"
-        BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Tidak Mengisi Daya"
-        BatteryManager.BATTERY_STATUS_FULL -> "Penuh"
-        else -> "Tidak Diketahui"
+        BatteryManager.BATTERY_STATUS_CHARGING -> context.getString(R.string.battery_status_charging)
+        BatteryManager.BATTERY_STATUS_DISCHARGING -> context.getString(R.string.battery_status_discharging)
+        BatteryManager.BATTERY_STATUS_NOT_CHARGING -> context.getString(R.string.battery_status_not_charging)
+        BatteryManager.BATTERY_STATUS_FULL -> context.getString(R.string.battery_status_full)
+        else -> context.getString(R.string.common_unknown)
     }
 
     val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
     val powerSource = when {
-        plugged == BatteryManager.BATTERY_PLUGGED_AC -> "Adaptor AC"
+        plugged == BatteryManager.BATTERY_PLUGGED_AC -> context.getString(R.string.battery_power_ac)
         plugged == BatteryManager.BATTERY_PLUGGED_USB -> "USB"
-        plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS -> "Nirkabel"
+        plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS -> context.getString(R.string.battery_power_wireless)
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            plugged == BatteryManager.BATTERY_PLUGGED_DOCK -> "Dock"
-        else -> "Baterai"
+            plugged == BatteryManager.BATTERY_PLUGGED_DOCK -> context.getString(R.string.battery_power_dock)
+        else -> context.getString(R.string.battery_power_battery)
     }
 
     val technology = intent.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY)
@@ -409,6 +414,7 @@ private fun parseBatteryIntent(intent: Intent): BatteryBroadcastState {
 }
 
 private fun readLiveBatteryProperties(
+    context: Context,
     batteryManager: BatteryManager?,
     broadcast: BatteryBroadcastState
 ): BatteryLiveState {
@@ -445,13 +451,13 @@ private fun readLiveBatteryProperties(
         BatteryManager.BATTERY_STATUS_CHARGING -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 val remainingMs = batteryManager.computeChargeTimeRemaining()
-                if (remainingMs > 0) formatDurationMs(remainingMs) else "Menghitung..."
+                if (remainingMs > 0) formatDurationMs(context, remainingMs) else context.getString(R.string.battery_calculating)
             } else {
-                "Mengisi Daya"
+                context.getString(R.string.battery_status_charging)
             }
         }
-        BatteryManager.BATTERY_STATUS_FULL -> "Penuh"
-        else -> "Mengosongkan Daya"
+        BatteryManager.BATTERY_STATUS_FULL -> context.getString(R.string.battery_status_full)
+        else -> context.getString(R.string.battery_status_discharging)
     }
 
     return BatteryLiveState(
@@ -481,9 +487,9 @@ private fun readSystemDesignCapacity(context: Context): Int = runCatching {
     (method.invoke(instance) as Double).roundToInt()
 }.getOrDefault(0)
 
-private fun formatDurationMs(millis: Long): String {
+private fun formatDurationMs(context: Context, millis: Long): String {
     val totalMinutes = (millis / 60_000L).coerceAtLeast(1L)
     val hours = totalMinutes / 60L
     val minutes = totalMinutes % 60L
-    return if (hours > 0) "${hours}j ${minutes}m" else "$minutes menit"
+    return if (hours > 0) context.getString(R.string.battery_duration_hours, hours, minutes) else context.getString(R.string.battery_duration_minutes, minutes)
 }

@@ -40,7 +40,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 
 @Composable
 fun VolumeButtonsTestScreen(
@@ -68,19 +70,19 @@ fun VolumeButtonsTestScreen(
 
     val steps = listOf(
         Triple(
-            "Tombol Volume Naik (+)",
-            if (isUpPassed) "Terdeteksi ($upPressCount kali)" else "Tekan tombol Volume +",
+            stringResource(R.string.vol_up_step),
+            if (isUpPassed) stringResource(R.string.vol_detected, upPressCount) else stringResource(R.string.vol_up_prompt),
             isUpPassed
         ),
         Triple(
-            "Tombol Volume Turun (-)",
-            if (isDownPassed) "Terdeteksi ($downPressCount kali)" else "Tekan tombol Volume -",
+            stringResource(R.string.vol_down_step),
+            if (isDownPassed) stringResource(R.string.vol_detected, downPressCount) else stringResource(R.string.vol_down_prompt),
             isDownPassed
         )
     )
 
     TestDetailScaffold(
-        title = "Tombol Volume",
+        title = stringResource(R.string.test_title_volume_buttons),
         isPassEnabled = isBothPassed,
         onBack = onBack,
         onFail = onFail,

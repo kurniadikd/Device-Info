@@ -38,6 +38,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ads.AdUnitIds
+import com.dan.deviceinfo.ui.components.nativeAdSection
 import java.net.Inet4Address
 import java.net.Inet6Address
 private data class NetworkSpecItem(
@@ -91,13 +95,13 @@ fun NetworkScreen(modifier: Modifier = Modifier) {
     }
 
     val state = remember(networkChangeTick) {
-        readNetworkInfo(connectivityManager)
+        readNetworkInfo(context, connectivityManager)
     }
 
     val actionItems = listOf(
         NetworkSpecItem(
-            label = "Penggunaan Data",
-            value = "Buka pengaturan penggunaan data sistem",
+            label = stringResource(R.string.network_item_data_usage),
+            value = stringResource(R.string.network_item_data_usage_desc),
             onClick = {
                 runCatching {
                     context.startActivity(Intent(Settings.ACTION_DATA_USAGE_SETTINGS))
@@ -111,9 +115,10 @@ fun NetworkScreen(modifier: Modifier = Modifier) {
         contentPadding = ListItemDefaults.ContentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
-        networkSpecSection(context = context, title = "Alamat & Rute", items = state.addressItems)
-        networkSpecSection(context = context, title = "Detail Tautan & Wi-Fi", items = state.wifiItems)
-        networkSpecSection(context = context, title = "Tindakan", items = actionItems, addBottomSpacer = false)
+        networkSpecSection(context = context, title = context.getString(R.string.network_section_address), items = state.addressItems)
+        nativeAdSection(adUnitId = AdUnitIds.NETWORK)
+        networkSpecSection(context = context, title = context.getString(R.string.network_section_wifi), items = state.wifiItems)
+        networkSpecSection(context = context, title = context.getString(R.string.network_section_actions), items = actionItems, addBottomSpacer = false)
     }
 }
 
@@ -142,7 +147,7 @@ private fun LazyListScope.networkSpecSection(
         key = { index, item -> "${title}_${index}_${item.label}" }
     ) { index, item ->
         SegmentedListItem(
-            onClick = { item.onClick?.invoke() ?: copyNetworkValue(context, item.label, item.value) },
+            onClick = item.onClick ?: {},
             onLongClick = { copyNetworkValue(context, item.label, item.value) },
             shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
             colors = ListItemDefaults.colors(
@@ -163,25 +168,25 @@ private fun LazyListScope.networkSpecSection(
 private fun copyNetworkValue(context: Context, label: String, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(R.string.common_copied_toast, label), Toast.LENGTH_SHORT).show()
 }
 
-private fun readNetworkInfo(connectivityManager: ConnectivityManager?): NetworkInfoState {
+private fun readNetworkInfo(context: Context, connectivityManager: ConnectivityManager?): NetworkInfoState {
     val activeNetwork = connectivityManager?.activeNetwork
     val capabilities = activeNetwork?.let { connectivityManager.getNetworkCapabilities(it) }
     val linkProps = activeNetwork?.let { connectivityManager.getLinkProperties(it) }
 
     if (activeNetwork == null || capabilities == null || linkProps == null) {
-        val offline = listOf(NetworkSpecItem("Status Koneksi", "Tidak Terhubung"))
+        val offline = listOf(NetworkSpecItem(context.getString(R.string.network_item_connection_status), context.getString(R.string.network_value_not_connected)))
         return NetworkInfoState(addressItems = offline, wifiItems = emptyList())
     }
 
     val transportLabel = when {
         capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
-        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Seluler"
+        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> context.getString(R.string.network_transport_cellular)
         capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
         capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
-        else -> "Lainnya"
+        else -> context.getString(R.string.network_transport_other)
     }
 
     val ipv4Link = linkProps.linkAddresses.firstOrNull { it.address is Inet4Address }
@@ -206,14 +211,14 @@ private fun readNetworkInfo(connectivityManager: ConnectivityManager?): NetworkI
     }
 
     val addressItems = listOf(
-        NetworkSpecItem("Jenis Koneksi", transportLabel),
-        NetworkSpecItem("Alamat IP", ipv4),
-        NetworkSpecItem("Alamat IPv6", ipv6),
-        NetworkSpecItem("Pintu Gerbang", gateway),
-        NetworkSpecItem("Subnetmask", subnetMask),
+        NetworkSpecItem(context.getString(R.string.network_item_connection_type), transportLabel),
+        NetworkSpecItem(context.getString(R.string.network_item_ip), ipv4),
+        NetworkSpecItem(context.getString(R.string.network_item_ipv6), ipv6),
+        NetworkSpecItem(context.getString(R.string.network_item_gateway), gateway),
+        NetworkSpecItem(context.getString(R.string.network_item_subnetmask), subnetMask),
         NetworkSpecItem("DNS 1", dns1),
         NetworkSpecItem("DNS 2", dns2),
-        NetworkSpecItem("Server DHCP", dhcpServer)
+        NetworkSpecItem(context.getString(R.string.network_item_dhcp_server), dhcpServer)
     )
 
     val wifiInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -242,24 +247,24 @@ private fun readNetworkInfo(connectivityManager: ConnectivityManager?): NetworkI
     }
 
     val wifiStandard = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && wifiInfo != null) {
-        mapWifiStandard(wifiInfo.wifiStandard)
+        mapWifiStandard(context, wifiInfo.wifiStandard)
     } else {
         "-"
     }
 
     val securityType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && wifiInfo != null) {
-        mapWifiSecurityType(wifiInfo.currentSecurityType)
+        mapWifiSecurityType(context, wifiInfo.currentSecurityType)
     } else {
         "-"
     }
 
     val wifiItems = listOf(
-        NetworkSpecItem("Antarmuka", interfaceName),
-        NetworkSpecItem("Kecepatan Link", linkSpeed),
-        NetworkSpecItem("Saluran", channel),
-        NetworkSpecItem("Frekuensi", frequency),
-        NetworkSpecItem("Standar WiFi", wifiStandard),
-        NetworkSpecItem("Jenis Keamanan", securityType)
+        NetworkSpecItem(context.getString(R.string.network_item_interface), interfaceName),
+        NetworkSpecItem(context.getString(R.string.network_item_link_speed), linkSpeed),
+        NetworkSpecItem(context.getString(R.string.network_item_channel), channel),
+        NetworkSpecItem(context.getString(R.string.network_item_frequency), frequency),
+        NetworkSpecItem(context.getString(R.string.network_item_wifi_standard), wifiStandard),
+        NetworkSpecItem(context.getString(R.string.network_item_security_type), securityType)
     )
 
     return NetworkInfoState(
@@ -282,16 +287,16 @@ private fun frequencyToWifiChannel(freqMhz: Int): Int = when {
     else -> 0
 }
 
-private fun mapWifiStandard(standard: Int): String = when (standard) {
+private fun mapWifiStandard(context: Context, standard: Int): String = when (standard) {
     ScanResult.WIFI_STANDARD_LEGACY -> "Wi-Fi 802.11a/b/g"
     ScanResult.WIFI_STANDARD_11N -> "Wi-Fi 802.11n (Wi-Fi 4)"
     ScanResult.WIFI_STANDARD_11AC -> "Wi-Fi 802.11ac (Wi-Fi 5)"
     ScanResult.WIFI_STANDARD_11AX -> "Wi-Fi 802.11ax (Wi-Fi 6)"
     ScanResult.WIFI_STANDARD_11BE -> "Wi-Fi 802.11be (Wi-Fi 7)"
-    else -> "Tidak Diketahui"
+    else -> context.getString(R.string.common_unknown)
 }
 
-private fun mapWifiSecurityType(securityType: Int): String = when (securityType) {
+private fun mapWifiSecurityType(context: Context, securityType: Int): String = when (securityType) {
     WifiInfo.SECURITY_TYPE_OPEN -> "Terbuka (Open)"
     WifiInfo.SECURITY_TYPE_WEP -> "WEP"
     WifiInfo.SECURITY_TYPE_PSK -> "WPA/WPA2"
@@ -300,5 +305,5 @@ private fun mapWifiSecurityType(securityType: Int): String = when (securityType)
     WifiInfo.SECURITY_TYPE_OWE -> "Enhanced Open (OWE)"
     WifiInfo.SECURITY_TYPE_EAP_WPA3_ENTERPRISE,
     WifiInfo.SECURITY_TYPE_EAP_WPA3_ENTERPRISE_192_BIT -> "WPA3 Enterprise"
-    else -> "Tidak Diketahui"
+    else -> context.getString(R.string.common_unknown)
 }

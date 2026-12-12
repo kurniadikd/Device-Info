@@ -48,8 +48,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 
 @Composable
@@ -185,18 +187,18 @@ fun WifiTestScreen(
     }
 
     val items = listOf(
-        "Adapter Wi-Fi" to if (isWifiEnabled) "Aktif" else "Nonaktif",
-        "Jaringan (SSID)" to (ssid ?: if (isConnected) "Terhubung" else "Belum terhubung"),
-        "Sinyal & Kecepatan" to listOfNotNull(
+        stringResource(R.string.wifi_adapter) to if (isWifiEnabled) stringResource(R.string.status_active) else stringResource(R.string.status_inactive),
+        stringResource(R.string.wifi_ssid_label) to (ssid ?: if (isConnected) stringResource(R.string.wifi_connected) else stringResource(R.string.wifi_not_connected)),
+        stringResource(R.string.wifi_signal_label) to listOfNotNull(
             rssiDbm?.let { "$it dBm" },
             linkSpeedMbps?.let { "$it Mbps" },
             frequencyMhz?.let { "$it MHz" }
         ).joinToString(" • ").ifEmpty { "-" },
-        "Alamat IP" to (ipAddress ?: "-")
+        stringResource(R.string.wifi_ip_label) to (ipAddress ?: "-")
     )
 
     TestDetailScaffold(
-        title = "Wi-Fi",
+        title = stringResource(R.string.test_title_wifi),
         isPassEnabled = isWifiEnabled,
         onBack = onBack,
         onFail = onFail,
@@ -233,9 +235,9 @@ fun WifiTestScreen(
 
             Text(
                 text = when {
-                    !isWifiEnabled -> "Wi-Fi Nonaktif"
-                    isConnected -> "Wi-Fi Terhubung"
-                    else -> "Wi-Fi Aktif"
+                    !isWifiEnabled -> stringResource(R.string.wifi_status_off)
+                    isConnected -> stringResource(R.string.wifi_status_connected)
+                    else -> stringResource(R.string.wifi_status_on)
                 },
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(top = 14.dp)
@@ -283,7 +285,7 @@ fun WifiTestScreen(
                     },
                     shapes = ButtonDefaults.shapes()
                 ) {
-                    Text("Pengaturan Wi-Fi")
+                    Text(stringResource(R.string.wifi_settings_button))
                 }
 
                 if (!hasLocationPermission) {
@@ -293,7 +295,7 @@ fun WifiTestScreen(
                         },
                         shapes = ButtonDefaults.shapes()
                     ) {
-                        Text("Izin SSID")
+                        Text(stringResource(R.string.wifi_ssid_permission))
                     }
                 }
             }

@@ -40,11 +40,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 
 @Composable
@@ -113,17 +115,17 @@ fun NfcTestScreen(
     }
 
     val rows = listOf(
-        Triple("NFC Aktif", if (isNfcEnabled) "Adapter siap membaca" else "NFC nonaktif", isNfcEnabled),
+        Triple(stringResource(R.string.nfc_step_active), if (isNfcEnabled) stringResource(R.string.nfc_adapter_ready) else stringResource(R.string.nfc_disabled), isNfcEnabled),
         Triple(
-            "Tempelkan kartu/tag NFC",
-            detectedTagId?.let { "UID: $it (${detectedTechList.joinToString(", ")})" }
-                ?: "Tempelkan e-Money / tag di belakang ponsel",
+            stringResource(R.string.nfc_step_tap),
+            detectedTagId?.let { stringResource(R.string.nfc_uid, it, detectedTechList.joinToString(", ")) }
+                ?: stringResource(R.string.nfc_tap_hint),
             detectedTagId != null
         )
     )
 
     TestDetailScaffold(
-        title = "NFC",
+        title = stringResource(R.string.test_title_nfc),
         isPassEnabled = detectedTagId != null,
         onBack = onBack,
         onFail = onFail,
@@ -170,9 +172,9 @@ fun NfcTestScreen(
 
             Text(
                 text = when {
-                    !isNfcEnabled -> "NFC Nonaktif"
-                    detectedTagId != null -> "Tag NFC Terdeteksi"
-                    else -> "Menunggu Tag NFC..."
+                    !isNfcEnabled -> stringResource(R.string.nfc_status_off)
+                    detectedTagId != null -> stringResource(R.string.nfc_status_detected)
+                    else -> stringResource(R.string.nfc_status_waiting)
                 },
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
@@ -218,7 +220,7 @@ fun NfcTestScreen(
                     onClick = { context.startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) },
                     shapes = ButtonDefaults.shapes()
                 ) {
-                    Text("Aktifkan NFC")
+                    Text(stringResource(R.string.nfc_enable_button))
                 }
             }
         }

@@ -31,16 +31,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 
-private enum class VibrationMode(val label: String) {
-    PULSE("Denyut"),
-    STEADY("Stabil")
+private enum class VibrationMode(@androidx.annotation.StringRes val labelRes: Int) {
+    PULSE(R.string.vib_mode_pulse),
+    STEADY(R.string.vib_mode_steady)
 }
 
 @Composable
@@ -85,7 +87,7 @@ fun VibrationTestScreen(
     }
 
     TestDetailScaffold(
-        title = "Getaran",
+        title = stringResource(R.string.test_title_vibration),
         promptText = if (hasVibrator) {
             "Apakah Anda merasakan telepon bergetar?"
         } else {
@@ -131,16 +133,16 @@ fun VibrationTestScreen(
 
             Text(
                 text = when {
-                    !hasVibrator -> "Getaran tidak tersedia"
-                    isVibrating -> "Bergetar"
-                    else -> "Getaran berhenti"
+                    !hasVibrator -> stringResource(R.string.vib_unavailable)
+                    isVibrating -> stringResource(R.string.vib_active)
+                    else -> stringResource(R.string.vib_stopped)
                 },
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(top = 24.dp)
             )
 
             Text(
-                text = "Ketuk untuk menghentikan lalu memulai getaran kembali",
+                text = stringResource(R.string.vib_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -165,7 +167,7 @@ fun VibrationTestScreen(
                         },
                         modifier = Modifier.semantics { role = Role.RadioButton }
                     ) {
-                        Text(option.label, maxLines = 1)
+                        Text(context.getString(option.labelRes), maxLines = 1)
                     }
                 }
             }

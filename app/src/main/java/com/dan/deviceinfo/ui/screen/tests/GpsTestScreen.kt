@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -53,6 +54,7 @@ import androidx.core.location.LocationRequestCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import java.util.Locale
 
@@ -178,19 +180,19 @@ fun GpsTestScreen(
     val hasSignal = satellitesTotal > 0 || lastLocation != null
     val loc = lastLocation
     val rows = listOf(
-        Triple("Satelit Terlihat", "$satellitesTotal satelit", satellitesTotal > 0),
-        Triple("Satelit Terkunci (Fix)", "$satellitesUsed digunakan", satellitesUsed > 0),
+        Triple(context.getString(R.string.gps_row_satellite), context.getString(R.string.gps_row_satellite_count, satellitesTotal), satellitesTotal > 0),
+        Triple(context.getString(R.string.gps_row_fix), context.getString(R.string.gps_row_fix_count, satellitesUsed), satellitesUsed > 0),
         Triple(
-            "Koordinat & Akurasi",
+            context.getString(R.string.gps_row_coords),
             loc?.let {
-                String.format(Locale.US, "%.5f, %.5f (±%.0fm)", it.latitude, it.longitude, it.accuracy)
-            } ?: "Mencari koordinat...",
+                String.format(Locale.US, context.getString(R.string.gps_coords_format), it.latitude, it.longitude, it.accuracy)
+            } ?: context.getString(R.string.gps_searching_coords),
             loc != null
         )
     )
 
     TestDetailScaffold(
-        title = "GPS & GNSS",
+        title = stringResource(R.string.test_title_gps),
         isPassEnabled = hasSignal,
         onBack = onBack,
         onFail = onFail,
@@ -220,7 +222,7 @@ fun GpsTestScreen(
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "Izin Lokasi Presisi diperlukan untuk membaca satelit GPS/GNSS.",
+                        text = stringResource(R.string.gps_permission_needed),
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center
                     )
@@ -229,7 +231,7 @@ fun GpsTestScreen(
                         onClick = { permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION) },
                         shapes = ButtonDefaults.shapes()
                     ) {
-                        Text("Berikan Izin Lokasi")
+                        Text(stringResource(R.string.gps_grant_button))
                     }
                 }
 
@@ -249,7 +251,7 @@ fun GpsTestScreen(
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "Layanan Lokasi (GPS) sedang nonaktif.",
+                        text = stringResource(R.string.gps_disabled),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Spacer(modifier = Modifier.height(16.dp))
@@ -259,7 +261,7 @@ fun GpsTestScreen(
                         },
                         shapes = ButtonDefaults.shapes()
                     ) {
-                        Text("Aktifkan Lokasi")
+                        Text(stringResource(R.string.gps_enable_button))
                     }
                 }
 
@@ -283,7 +285,7 @@ fun GpsTestScreen(
                     }
 
                     Text(
-                        text = if (loc != null) "Lokasi GPS Terkunci" else "Memindai Satelit GNSS...",
+                        text = if (loc != null) stringResource(R.string.gps_locked) else stringResource(R.string.gps_scanning),
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.padding(top = 14.dp)
                     )

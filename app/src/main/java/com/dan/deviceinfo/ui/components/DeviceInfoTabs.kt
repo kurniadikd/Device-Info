@@ -17,11 +17,14 @@ import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ads.AdManager
+import com.dan.deviceinfo.ads.AdUnitIds
 import com.dan.deviceinfo.ui.screen.AppsScreen
 import com.dan.deviceinfo.ui.screen.BatteryScreen
 import com.dan.deviceinfo.ui.screen.CameraScreen
@@ -57,11 +60,41 @@ enum class DeviceInfoTab(@StringRes val titleRes: Int) {
     TESTS(R.string.tab_tests)
 }
 
+private fun DeviceInfoTab.nativeAdUnitId(): String = when (this) {
+    DeviceInfoTab.DASHBOARD -> AdUnitIds.DASHBOARD
+    DeviceInfoTab.DEVICE -> AdUnitIds.DEVICE
+    DeviceInfoTab.SYSTEM -> AdUnitIds.SYSTEM
+    DeviceInfoTab.CPU -> AdUnitIds.CPU
+    DeviceInfoTab.BATTERY -> AdUnitIds.BATTERY
+    DeviceInfoTab.NETWORK -> AdUnitIds.NETWORK
+    DeviceInfoTab.CONNECTIVITY -> AdUnitIds.CONNECTIVITY
+    DeviceInfoTab.DISPLAY -> AdUnitIds.DISPLAY
+    DeviceInfoTab.MEMORY -> AdUnitIds.MEMORY
+    DeviceInfoTab.CAMERA -> AdUnitIds.CAMERA
+    DeviceInfoTab.CODEC -> AdUnitIds.CODEC
+    DeviceInfoTab.THERMAL -> AdUnitIds.THERMAL
+    DeviceInfoTab.SENSORS -> AdUnitIds.SENSORS
+    DeviceInfoTab.APPS -> AdUnitIds.APPS
+    DeviceInfoTab.TESTS -> AdUnitIds.TESTS
+}
+
 @Composable
 fun DeviceInfoTabs(modifier: Modifier = Modifier) {
     val tabs = DeviceInfoTab.entries
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(pagerState.currentPage) {
+        val indicesToLoad = listOf(
+            pagerState.currentPage,
+            pagerState.currentPage + 1,
+            pagerState.currentPage - 1
+        ).filter { it in tabs.indices }
+        indicesToLoad.forEach { idx ->
+            val unitId = tabs[idx].nativeAdUnitId()
+            AdManager.ensureNativeAdLoaded(slotKey = unitId, prodUnitId = unitId)
+        }
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         PrimaryScrollableTabRow(
@@ -91,7 +124,7 @@ fun DeviceInfoTabs(modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .weight(1f)
         ) { page ->
-            when (val currentTab = tabs[page]) {
+            when (tabs[page]) {
                 DeviceInfoTab.DASHBOARD -> {
                     DashboardScreen(
                         onNavigateToTab = { targetTab ->

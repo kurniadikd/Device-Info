@@ -35,9 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 
 @Composable
@@ -70,7 +72,7 @@ fun UsbOtgTestScreen(
     }
 
     TestDetailScaffold(
-        title = "USB OTG",
+        title = stringResource(R.string.test_title_usb_otg),
         isPassEnabled = devices.isNotEmpty(),
         onBack = onBack,
         onFail = onFail,
@@ -103,9 +105,9 @@ fun UsbOtgTestScreen(
 
             Text(
                 text = if (devices.isNotEmpty()) {
-                    "${devices.size} Perangkat USB Terhubung"
+                    stringResource(R.string.usb_connected_count, devices.size)
                 } else {
-                    "Hubungkan Perangkat USB OTG"
+                    stringResource(R.string.usb_connect_prompt)
                 },
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
@@ -124,8 +126,8 @@ fun UsbOtgTestScreen(
                         colors = ListItemDefaults.colors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer
                         ),
-                        supportingContent = { Text("Sambungkan flashdisk, mouse, atau DAC via OTG") },
-                        content = { Text("Menunggu perangkat USB...") }
+                        supportingContent = { Text(stringResource(R.string.usb_wait_desc)) },
+                        content = { Text(stringResource(R.string.usb_waiting)) }
                     )
                 } else {
                     devices.forEachIndexed { index, dev ->
@@ -145,7 +147,7 @@ fun UsbOtgTestScreen(
                                 )
                             },
                             supportingContent = {
-                                Text("VID $vid • PID $pid • ${dev.manufacturerName ?: "USB Device"}")
+                                Text(context.getString(R.string.usb_device_ids, vid, pid, dev.manufacturerName ?: "USB Device"))
                             },
                             content = { Text(title) }
                         )

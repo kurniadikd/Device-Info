@@ -32,8 +32,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 
 private enum class BiometricScanState {
@@ -76,9 +78,9 @@ fun FingerprintTestScreen(
     var statusMessage by remember {
         mutableStateOf(
             when (scanState) {
-                BiometricScanState.READY -> "Ketuk tombol di bawah untuk memindai sidik jari"
-                BiometricScanState.NOT_ENROLLED -> "Sensor tersedia, tetapi belum ada sidik jari terdaftar"
-                BiometricScanState.UNAVAILABLE -> "Sensor sidik jari tidak ditemukan pada perangkat"
+                BiometricScanState.READY -> context.getString(R.string.fp_scan_prompt)
+                BiometricScanState.NOT_ENROLLED -> context.getString(R.string.fp_not_enrolled_desc)
+                BiometricScanState.UNAVAILABLE -> context.getString(R.string.fp_no_sensor)
                 else -> ""
             }
         )
@@ -88,7 +90,7 @@ fun FingerprintTestScreen(
 
     fun triggerBiometricPrompt() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || activity == null) {
-            statusMessage = "Biometric prompt tidak didukung pada versi ini"
+            statusMessage = context.getString(R.string.fp_prompt_unsupported)
             return
         }
 
@@ -99,10 +101,10 @@ fun FingerprintTestScreen(
 
             val executor = activity.mainExecutor
             val builder = BiometricPrompt.Builder(activity)
-                .setTitle("Tes Sidik Jari")
-                .setSubtitle("Sentuh sensor sidik jari perangkat")
-                .setNegativeButton("Batal", executor) { _, _ ->
-                    statusMessage = "Pemindaian dibatalkan"
+                .setTitle(context.getString(R.string.test_title_fingerprint))
+                .setSubtitle(context.getString(R.string.fp_prompt_subtitle))
+                .setNegativeButton(context.getString(R.string.btn_cancel), executor) { _, _ ->
+                    statusMessage = context.getString(R.string.fp_scan_cancelled)
                 }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -115,23 +117,26 @@ fun FingerprintTestScreen(
                 object : BiometricPrompt.AuthenticationCallback() {
                     override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) {
                         scanState = BiometricScanState.AUTHENTICATED
-                        statusMessage = "Sidik jari berhasil diverifikasi"
+                        statusMessage = context.getString(R.string.fp_auth_ok)
                     }
 
                     override fun onAuthenticationFailed() {
-                        statusMessage = "Sidik jari tidak cocok, coba lagi"
+                        statusMessage = context.getString(R.string.fp_auth_fail)
                     }
 
                     override fun onAuthenticationError(errorCode: Int, errString: CharSequence?) {
                         if (scanState != BiometricScanState.AUTHENTICATED) {
-                            statusMessage = errString?.toString() ?: "Gagal memindai"
+                            statusMessage = errString?.toString() ?: context.getString(R.string.fp_scan_failed)
                         }
                     }
                 }
             )
         }.onFailure { e ->
             scanState = BiometricScanState.ERROR
-            statusMessage = "Gagal membuka prompt: ${e.localizedMessage ?: "Izin tidak tersedia"}"
+            statusMessage = context.getString(
+                R.string.fp_prompt_open_failed,
+                e.localizedMessage ?: context.getString(R.string.fp_no_permission)
+            )
         }
     }
 
@@ -144,7 +149,7 @@ fun FingerprintTestScreen(
     val isAuthenticated = scanState == BiometricScanState.AUTHENTICATED
 
     TestDetailScaffold(
-        title = "Tes Sidik Jari",
+        title = stringResource(R.string.test_title_fingerprint),
         isPassEnabled = isAuthenticated,
         onBack = onBack,
         onFail = onFail,
@@ -181,10 +186,10 @@ fun FingerprintTestScreen(
 
             Text(
                 text = when (scanState) {
-                    BiometricScanState.AUTHENTICATED -> "Sidik jari berfungsi"
-                    BiometricScanState.NOT_ENROLLED -> "Belum Terdaftar"
-                    BiometricScanState.UNAVAILABLE -> "Tidak Tersedia"
-                    else -> "Sensor Sidik Jari"
+                    BiometricScanState.AUTHENTICATED -> stringResource(R.string.fp_status_working)
+                    BiometricScanState.NOT_ENROLLED -> stringResource(R.string.fp_status_not_enrolled)
+                    BiometricScanState.UNAVAILABLE -> stringResource(R.string.test_result_unavailable)
+                    else -> stringResource(R.string.fp_status_sensor)
                 },
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(top = 24.dp)
@@ -204,7 +209,7 @@ fun FingerprintTestScreen(
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.padding(top = 20.dp)
                 ) {
-                    Text("Pindai Sidik Jari")
+                    Text(stringResource(R.string.fp_scan_button))
                 }
             }
         }

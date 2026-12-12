@@ -34,6 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ads.AdUnitIds
+import com.dan.deviceinfo.ui.components.nativeAdSection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -73,7 +77,7 @@ fun CpuScreen(modifier: Modifier = Modifier) {
     var liveState by remember { mutableStateOf(CpuLiveState()) }
 
     LaunchedEffect(Unit) {
-        staticInfo = withContext(Dispatchers.IO) { readCpuStaticInfo() }
+        staticInfo = withContext(Dispatchers.IO) { readCpuStaticInfo(context) }
         gpuInfo = withContext(Dispatchers.Default) { readGpuInfo() }
     }
 
@@ -82,7 +86,7 @@ fun CpuScreen(modifier: Modifier = Modifier) {
         val count = loadedStatic?.coreCount ?: return@LaunchedEffect
         while (true) {
             liveState = withContext(Dispatchers.IO) {
-                readCpuLiveState(count)
+                readCpuLiveState(context, count)
             }
             delay(1000L)
         }
@@ -97,11 +101,11 @@ fun CpuScreen(modifier: Modifier = Modifier) {
 
     val gpuItems = remember(gpuInfo, liveState.gpuLoad, liveState.gpuClock) {
         listOf(
-            CpuSpecItem("GPU Renderer", gpuInfo.renderer),
-            CpuSpecItem("Vendor GPU", gpuInfo.vendor),
-            CpuSpecItem("Versi GPU", gpuInfo.version),
-            CpuSpecItem("Beban GPU (Load)", liveState.gpuLoad),
-            CpuSpecItem("Frekuensi GPU", liveState.gpuClock)
+            CpuSpecItem(context.getString(R.string.cpu_gpu_renderer), gpuInfo.renderer),
+            CpuSpecItem(context.getString(R.string.cpu_gpu_vendor), gpuInfo.vendor),
+            CpuSpecItem(context.getString(R.string.cpu_gpu_version), gpuInfo.version),
+            CpuSpecItem(context.getString(R.string.cpu_gpu_load), liveState.gpuLoad),
+            CpuSpecItem(context.getString(R.string.cpu_gpu_frequency), liveState.gpuClock)
         )
     }
 
@@ -114,9 +118,10 @@ fun CpuScreen(modifier: Modifier = Modifier) {
         contentPadding = ListItemDefaults.ContentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
-        cpuSpecSection(context = context, title = "Prosesor & Topologi", items = loadedStatic.processorItems)
-        cpuSpecSection(context = context, title = "Frekuensi CPU", items = frequencyItems)
-        cpuSpecSection(context = context, title = "Grafis (GPU)", items = gpuItems, addBottomSpacer = false)
+        cpuSpecSection(context = context, title = context.getString(R.string.cpu_section_processor), items = loadedStatic.processorItems)
+        nativeAdSection(adUnitId = AdUnitIds.CPU)
+        cpuSpecSection(context = context, title = context.getString(R.string.cpu_section_frequency), items = frequencyItems)
+        cpuSpecSection(context = context, title = context.getString(R.string.cpu_section_gpu), items = gpuItems, addBottomSpacer = false)
     }
 }
 
@@ -145,7 +150,7 @@ private fun LazyListScope.cpuSpecSection(
         key = { index, item -> "${title}_${index}_${item.label}" }
     ) { index, item ->
         SegmentedListItem(
-            onClick = { copyCpuValue(context, item.label, item.value) },
+            onClick = {},
             onLongClick = { copyCpuValue(context, item.label, item.value) },
             shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
             colors = ListItemDefaults.colors(
@@ -166,10 +171,10 @@ private fun LazyListScope.cpuSpecSection(
 private fun copyCpuValue(context: Context, label: String, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(R.string.common_copied_toast, label), Toast.LENGTH_SHORT).show()
 }
 
-private fun readCpuStaticInfo(): CpuStaticInfo {
+private fun readCpuStaticInfo(context: Context): CpuStaticInfo {
     val coreCount = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
 
     val socLabel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -245,23 +250,23 @@ private fun readCpuStaticInfo(): CpuStaticInfo {
 
     val clusterRanges = clusterGroups.mapIndexed { idx, (range, cores) ->
         CpuSpecItem(
-            label = "Rentang Cluster ${idx + 1} (${cores.size} Core)",
+            label = context.getString(R.string.cpu_cluster_range, idx + 1, cores.size),
             value = "${range.first / 1000} MHz - ${range.second / 1000} MHz"
         )
     }
 
     val processorItems = listOf(
-        CpuSpecItem("Prosesor", processorName),
+        CpuSpecItem(context.getString(R.string.cpu_item_processor), processorName),
         CpuSpecItem("Core", coreCount.toString()),
         CpuSpecItem("big.LITTLE", bigLittleLabel),
-        CpuSpecItem("Topologi", topologyLines),
-        CpuSpecItem("Revisi", revisionText),
-        CpuSpecItem("Rentang Clock", globalClockRange),
-        CpuSpecItem("ABI yang Didukung", abis),
-        CpuSpecItem("Perangkat Keras CPU", cpuHardware),
-        CpuSpecItem("Jenis CPU", cpuType),
+        CpuSpecItem(context.getString(R.string.cpu_item_topology), topologyLines),
+        CpuSpecItem(context.getString(R.string.cpu_item_revision), revisionText),
+        CpuSpecItem(context.getString(R.string.cpu_item_clock_range), globalClockRange),
+        CpuSpecItem(context.getString(R.string.cpu_item_abi), abis),
+        CpuSpecItem(context.getString(R.string.cpu_item_cpu_hardware), cpuHardware),
+        CpuSpecItem(context.getString(R.string.cpu_item_cpu_type), cpuType),
         CpuSpecItem("CPU Governor", governor),
-        CpuSpecItem("Fitur / Instruksi CPU", features)
+        CpuSpecItem(context.getString(R.string.cpu_item_cpu_features), features)
     )
 
     return CpuStaticInfo(
@@ -271,11 +276,11 @@ private fun readCpuStaticInfo(): CpuStaticInfo {
     )
 }
 
-private fun readCpuLiveState(coreCount: Int): CpuLiveState {
+private fun readCpuLiveState(context: Context, coreCount: Int): CpuLiveState {
     val coreFreqs = (0 until coreCount).map { core ->
         val curKHz = readSysFile("/sys/devices/system/cpu/cpu$core/cpufreq/scaling_cur_freq")?.toLongOrNull()
-        val display = if (curKHz != null) "${curKHz / 1000} MHz" else "Idle / Tidak Tersedia"
-        CpuSpecItem("Frekuensi Core $core", display)
+        val display = if (curKHz != null) "${curKHz / 1000} MHz" else context.getString(R.string.cpu_freq_unavailable)
+        CpuSpecItem(context.getString(R.string.cpu_item_core_freq, core), display)
     }
 
     val gpuLoadRaw = readSysFile("/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage")

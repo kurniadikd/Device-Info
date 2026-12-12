@@ -42,9 +42,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 
 @Composable
@@ -128,12 +130,12 @@ fun StepCounterTestScreen(
     val passed = hasPermission && sessionSteps > 0
 
     val rows = listOf(
-        Triple("Berikan izin aktivitas fisik", if (hasPermission) "Izin diberikan" else "Menunggu izin", hasPermission),
-        Triple("Berjalan untuk memicu sensor", "$sessionSteps langkah sesi ini", sessionSteps > 0)
+        Triple(stringResource(R.string.step_permission_row), if (hasPermission) stringResource(R.string.step_permission_granted) else stringResource(R.string.step_permission_waiting), hasPermission),
+        Triple(stringResource(R.string.step_walk_row), stringResource(R.string.step_session_count, sessionSteps), sessionSteps > 0)
     )
 
     TestDetailScaffold(
-        title = "Penghitung Langkah",
+        title = stringResource(R.string.test_title_step_counter),
         isPassEnabled = passed,
         onBack = onBack,
         onFail = onFail,
@@ -175,7 +177,7 @@ fun StepCounterTestScreen(
             }
 
             Text(
-                text = "$sessionSteps Langkah",
+                text = stringResource(R.string.step_count_label, sessionSteps),
                 style = MaterialTheme.typography.headlineLarge,
                 modifier = Modifier.padding(top = 14.dp)
             )
@@ -187,7 +189,7 @@ fun StepCounterTestScreen(
                     modifier = Modifier.padding(top = 8.dp)
                 ) {
                     Text(
-                        text = "Total sejak boot: $totalBootSteps",
+                        text = stringResource(R.string.step_total_boot, totalBootSteps),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
@@ -199,7 +201,7 @@ fun StepCounterTestScreen(
 
             if (!hasPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 Text(
-                    text = "Izin Aktivitas Fisik diperlukan untuk membaca sensor langkah.",
+                    text = stringResource(R.string.step_permission_needed),
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center
                 )
@@ -208,7 +210,7 @@ fun StepCounterTestScreen(
                     onClick = { permissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION) },
                     shapes = ButtonDefaults.shapes()
                 ) {
-                    Text("Berikan Izin")
+                    Text(stringResource(R.string.step_grant_button))
                 }
             } else {
                 Column(

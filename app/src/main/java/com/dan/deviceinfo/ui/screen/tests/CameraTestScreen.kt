@@ -94,12 +94,14 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -233,7 +235,7 @@ fun CameraTestScreen(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Izin kamera diperlukan untuk menguji seluruh kamera dan rasio aspeknya.",
+                    text = stringResource(R.string.camera_permission_needed),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.Center
@@ -243,12 +245,12 @@ fun CameraTestScreen(
                     onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
                     shapes = ButtonDefaults.shapes()
                 ) {
-                    Text("Berikan Izin Kamera")
+                    Text(stringResource(R.string.camera_grant_button))
                 }
             }
         } else if (cameras.isEmpty()) {
             Text(
-                text = "Tidak ada kamera terdeteksi",
+                text = stringResource(R.string.camera_none),
                 color = MaterialTheme.colorScheme.inverseOnSurface,
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.align(Alignment.Center)
@@ -523,7 +525,7 @@ fun CameraTestScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = "Zoom",
+                            text = stringResource(R.string.camera_zoom),
                             style = MaterialTheme.typography.labelMedium
                         )
                         Slider(
@@ -657,6 +659,7 @@ private fun Camera2FullScreenPreview(
         try {
             var usePhysicalFallback = false
             val directAttempt = openCameraSuspend(
+                context = context,
                 cameraManager = cameraManager,
                 cameraId = cameraSpec.id,
                 executor = cameraExecutor,
@@ -668,17 +671,18 @@ private fun Camera2FullScreenPreview(
             } else if (cameraSpec.parentLogicalId != null) {
                 usePhysicalFallback = true
                 val parentAttempt = openCameraSuspend(
+                    context = context,
                     cameraManager = cameraManager,
                     cameraId = cameraSpec.parentLogicalId,
                     executor = cameraExecutor,
                     onClosedCallback = { closedSignal.complete(Unit) }
                 )
                 parentAttempt.device ?: throw IllegalStateException(
-                    parentAttempt.errorMessage ?: "Kamera ID ${cameraSpec.id} tidak dapat dibuka"
+                    parentAttempt.errorMessage ?: context.getString(R.string.camera_open_failed, cameraSpec.id)
                 )
             } else {
                 throw IllegalStateException(
-                    directAttempt.errorMessage ?: "Kamera ID ${cameraSpec.id} tidak dapat dibuka"
+                    directAttempt.errorMessage ?: context.getString(R.string.camera_open_failed, cameraSpec.id)
                 )
             }
 
@@ -692,6 +696,7 @@ private fun Camera2FullScreenPreview(
             }
 
             val session = createSessionSuspend(
+                context = context,
                 device = device,
                 outputs = listOf(outputConfig),
                 executor = cameraExecutor
@@ -711,7 +716,7 @@ private fun Camera2FullScreenPreview(
             awaitCancellation()
         } catch (e: Exception) {
             if (e is CancellationException) throw e
-            onError(e.localizedMessage ?: "Gagal membuka kamera ID ${cameraSpec.id}")
+            onError(e.localizedMessage ?: context.getString(R.string.camera_open_id_failed, cameraSpec.id))
         } finally {
             withContext(NonCancellable) {
                 activeSession = null
@@ -874,7 +879,7 @@ private fun LegacyCameraXFallbackPreview(
             ProcessCameraProvider.awaitInstance(context.applicationContext)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
-            onError(e.localizedMessage ?: "Gagal menginisialisasi kamera")
+            onError(e.localizedMessage ?: context.getString(R.string.camera_init_failed))
             return@LaunchedEffect
         }
 
@@ -899,7 +904,7 @@ private fun LegacyCameraXFallbackPreview(
             awaitCancellation()
         } catch (e: Exception) {
             if (e is CancellationException) throw e
-            onError(e.localizedMessage ?: "Kamera tidak dapat dibuka")
+            onError(e.localizedMessage ?: context.getString(R.string.camera_cannot_open))
         } finally {
             provider.unbindAll()
             preview.setSurfaceProvider(null)
@@ -930,6 +935,7 @@ private data class OpenCameraAttempt(
 
 @RequiresApi(Build.VERSION_CODES.P)
 private suspend fun openCameraSuspend(
+    context: Context,
     cameraManager: CameraManager,
     cameraId: String,
     executor: Executor,
@@ -947,14 +953,14 @@ private suspend fun openCameraSuspend(
         override fun onDisconnected(device: CameraDevice) {
             device.close()
             if (cont.isActive) {
-                cont.resume(OpenCameraAttempt(errorMessage = "Kamera terputus"))
+                cont.resume(OpenCameraAttempt(errorMessage = context.getString(R.string.camera_disconnected)))
             }
         }
 
         override fun onError(device: CameraDevice, error: Int) {
             device.close()
             if (cont.isActive) {
-                cont.resume(OpenCameraAttempt(errorMessage = "Error kamera ($error) pada ID $cameraId"))
+                cont.resume(OpenCameraAttempt(errorMessage = context.getString(R.string.camera_error_id, error, cameraId)))
             }
         }
 
@@ -974,6 +980,7 @@ private suspend fun openCameraSuspend(
 
 @RequiresApi(Build.VERSION_CODES.P)
 private suspend fun createSessionSuspend(
+    context: Context,
     device: CameraDevice,
     outputs: List<OutputConfiguration>,
     executor: Executor
@@ -990,7 +997,7 @@ private suspend fun createSessionSuspend(
         override fun onConfigureFailed(session: CameraCaptureSession) {
             session.close()
             if (cont.isActive) {
-                cont.resumeWith(Result.failure(IllegalStateException("Konfigurasi sesi kamera gagal")))
+                cont.resumeWith(Result.failure(IllegalStateException(context.getString(R.string.camera_session_failed))))
             }
         }
     }
@@ -1116,10 +1123,10 @@ private fun discoverAllTestCameras(context: Context): List<IndividualCameraSpec>
         seenSignatures.add(signature)
 
         val facingText = when (facing) {
-            CameraCharacteristics.LENS_FACING_BACK -> "Belakang"
-            CameraCharacteristics.LENS_FACING_FRONT -> "Depan"
-            CameraCharacteristics.LENS_FACING_EXTERNAL -> "Eksternal"
-            else -> "Kamera"
+            CameraCharacteristics.LENS_FACING_BACK -> context.getString(R.string.camera_facing_back)
+            CameraCharacteristics.LENS_FACING_FRONT -> context.getString(R.string.camera_facing_front)
+            CameraCharacteristics.LENS_FACING_EXTERNAL -> context.getString(R.string.camera_facing_external)
+            else -> context.getString(R.string.camera_facing_generic)
         }
 
         val mpDouble = arraySize?.let {
@@ -1135,11 +1142,11 @@ private fun discoverAllTestCameras(context: Context): List<IndividualCameraSpec>
         val apertureText = aperture?.let { String.format(Locale.US, "f/%.1f", it) }
 
         val shortLabel = when {
-            facing == CameraCharacteristics.LENS_FACING_FRONT -> "Depan • $id"
-            isLogical -> "Utama • $id"
+            facing == CameraCharacteristics.LENS_FACING_FRONT -> context.getString(R.string.camera_label_front, id)
+            isLogical -> context.getString(R.string.camera_label_main, id)
             focal != null && focal < 2.8f -> "Wide • $id"
             focal != null && focal > 7.5f -> "Tele • $id"
-            else -> "Lensa • $id"
+            else -> context.getString(R.string.camera_label_lens, id)
         }
 
         val aspectOptions = buildSupportedAspectOptions(previewSizes)
@@ -1156,7 +1163,7 @@ private fun discoverAllTestCameras(context: Context): List<IndividualCameraSpec>
             parentLogicalId = parentLogicalId,
             isLogical = isLogical,
             shortLabel = shortLabel,
-            fullTitle = "Kamera $facingText (ID $id)",
+            fullTitle = context.getString(R.string.camera_title, facingText, id),
             detailSubtitle = listOfNotNull(mpLabel, focalText, apertureText).joinToString(" • "),
             lensFacing = facing,
             sensorOrientation = chars.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 90,

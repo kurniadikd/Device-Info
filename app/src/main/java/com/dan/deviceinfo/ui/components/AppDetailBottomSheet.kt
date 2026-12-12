@@ -20,14 +20,15 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,10 +41,13 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ListItemDefaults
@@ -53,8 +57,10 @@ import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Tab
+import androidx.annotation.StringRes
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,10 +75,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.net.toUri
+import com.dan.deviceinfo.R
 import com.dan.deviceinfo.ui.screen.InstalledAppEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -83,14 +92,14 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private enum class AppDetailTab(val label: String) {
-    OVERVIEW("Ringkasan"),
-    PERMISSIONS("Izin"),
-    ACTIVITIES("Aktivitas"),
-    SERVICES("Layanan"),
-    RECEIVERS("Receiver"),
-    PROVIDERS("Provider"),
-    SIGNATURES("Tanda Tangan")
+private enum class AppDetailTab(@StringRes val labelRes: Int) {
+    OVERVIEW(R.string.app_detail_tab_overview),
+    PERMISSIONS(R.string.app_detail_tab_permissions),
+    ACTIVITIES(R.string.app_detail_tab_activities),
+    SERVICES(R.string.app_detail_tab_services),
+    RECEIVERS(R.string.app_detail_tab_receivers),
+    PROVIDERS(R.string.app_detail_tab_providers),
+    SIGNATURES(R.string.app_detail_tab_signatures)
 }
 
 private data class AppDetailItem(
@@ -100,7 +109,7 @@ private data class AppDetailItem(
 )
 
 private data class AppSheetAction(
-    val label: String,
+    @StringRes val labelRes: Int,
     val isDestructive: Boolean = false,
     val isBlocked: Boolean = false,
     val enabled: Boolean = true,
@@ -128,6 +137,7 @@ fun AppDetailBottomSheet(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    val layoutDirection = LocalLayoutDirection.current
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
@@ -159,7 +169,7 @@ fun AppDetailBottomSheet(
                 val sourceFile = File(sourcePath)
                 if (!sourceFile.exists() || !sourceFile.canRead()) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "File APK tidak dapat diakses", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.app_detail_msg_apk_not_accessible), Toast.LENGTH_SHORT).show()
                     }
                     return@launch
                 }
@@ -172,11 +182,11 @@ fun AppDetailBottomSheet(
                     }
                 }.onSuccess {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "APK berhasil diekstrak!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.app_detail_msg_apk_extracted), Toast.LENGTH_SHORT).show()
                     }
                 }.onFailure { e ->
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "Gagal mengekstrak: ${e.message}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.app_detail_msg_extract_failed, e.message ?: ""), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -197,15 +207,15 @@ fun AppDetailBottomSheet(
     // Urutan tombol disusun berdasarkan prioritas kebutuhan pengguna
     val actions = listOf(
         AppSheetAction(
-            label = "Buka",
+            labelRes = R.string.app_detail_action_open,
             onClick = { launchApp(context, app.packageName) }
         ),
         AppSheetAction(
-            label = "Info Sistem",
+            labelRes = R.string.app_detail_action_system_info,
             onClick = { openAppSystemSettings(context, app.packageName) }
         ),
         AppSheetAction(
-            label = "Ekstrak APK",
+            labelRes = R.string.app_detail_action_extract_apk,
             enabled = details != null,
             onClick = {
                 val cleanName = app.name.replace("[^a-zA-Z0-9_.-]".toRegex(), "_")
@@ -213,7 +223,7 @@ fun AppDetailBottomSheet(
             }
         ),
         AppSheetAction(
-            label = "Copot",
+            labelRes = R.string.app_detail_action_uninstall,
             isDestructive = canUninstall,
             isBlocked = !canUninstall,
             onClick = {
@@ -226,15 +236,15 @@ fun AppDetailBottomSheet(
             }
         ),
         AppSheetAction(
-            label = "Penggunaan Data",
+            labelRes = R.string.app_detail_action_data_usage,
             onClick = { openAppDataUsage(context, app.packageName) }
         ),
         AppSheetAction(
-            label = "Play Store",
+            labelRes = R.string.app_detail_action_play_store,
             onClick = { openPlayStore(context, app.packageName) }
         ),
         AppSheetAction(
-            label = "Bagikan",
+            labelRes = R.string.app_detail_action_share,
             onClick = { shareApp(context, app.name, app.packageName) }
         )
     )
@@ -286,43 +296,59 @@ fun AppDetailBottomSheet(
                 }
             }
 
-            // 2. SEMUA TOMBOL AKSI DITAMPILKAN LANGSUNG TANPA MENU OVERFLOW
-            @OptIn(ExperimentalLayoutApi::class)
-            FlowRow(
+            // 2. BUTTON GROUP NATIVE 1 BARIS SCROLLABLE TANPA MENU OVERFLOW
+            val buttonPadding = ButtonDefaults.ExtraSmallContentPadding
+            ButtonGroup(
+                overflowIndicator = {},
+                horizontalArrangement = ButtonGroupDefaults.HorizontalArrangement,
+                expandedRatio = ButtonGroupDefaults.ExpandedRatio,
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
                 actions.forEach { action ->
-                    val colors = when {
-                        action.isDestructive -> ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer
-                        )
-                        action.isBlocked -> ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        else -> ButtonDefaults.filledTonalButtonColors()
-                    }
+                    val interactionSource = MutableInteractionSource()
 
-                    FilledTonalButton(
-                        onClick = action.onClick,
-                        enabled = action.enabled,
-                        shapes = ButtonDefaults.shapes(),
-                        colors = colors,
-                        contentPadding = ButtonDefaults.ExtraSmallContentPadding,
-                        modifier = Modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)
-                    ) {
-                        Text(
-                            text = action.label,
-                            style = MaterialTheme.typography.labelMedium,
-                            softWrap = false,
-                            maxLines = 1
-                        )
-                    }
+                    customItem(
+                        buttonGroupContent = {
+                            val colors = when {
+                                action.isDestructive -> ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                                action.isBlocked -> ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                else -> ButtonDefaults.filledTonalButtonColors()
+                            }
+                            FilledTonalButton(
+                                onClick = action.onClick,
+                                enabled = action.enabled,
+                                shapes = ButtonDefaults.shapes(),
+                                colors = colors,
+                                contentPadding = buttonPadding,
+                                interactionSource = interactionSource,
+                                modifier = Modifier
+                                    .heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)
+                                    .animateWidth(
+                                        interactionSource = interactionSource,
+                                        compressionLimit = buttonPadding.calculateEndPadding(layoutDirection)
+                                    )
+                            ) {
+                                Text(
+                                    text = stringResource(action.labelRes),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    softWrap = false,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Visible
+                                )
+                            }
+                        },
+                        menuContent = {}
+                    )
                 }
             }
 
@@ -360,7 +386,7 @@ fun AppDetailBottomSheet(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = tab.label,
+                                    text = stringResource(tab.labelRes),
                                     maxLines = 1
                                 )
                                 if (badgeCount != null && badgeCount > 0) {
@@ -413,27 +439,27 @@ fun AppDetailBottomSheet(
                     ) {
                         when (tab) {
                             AppDetailTab.OVERVIEW -> {
-                                appDetailSection(context, "Versi & Kompatibilitas", loaded.versionItems)
-                                appDetailSection(context, "File & Penyimpanan", loaded.storageItems)
-                                appDetailSection(context, "Status & Keamanan", loaded.securityItems)
+                                appDetailSection(context, context.getString(R.string.app_detail_section_version), loaded.versionItems)
+                                appDetailSection(context, context.getString(R.string.app_detail_section_storage), loaded.storageItems)
+                                appDetailSection(context, context.getString(R.string.app_detail_section_security), loaded.securityItems)
                             }
                             AppDetailTab.PERMISSIONS -> {
-                                appDetailListTab(context, "Izin yang Diminta", loaded.permissionItems, "Tidak ada izin yang diminta")
+                                appDetailListTab(context, context.getString(R.string.app_detail_section_permissions), loaded.permissionItems, context.getString(R.string.app_detail_empty_permissions))
                             }
                             AppDetailTab.ACTIVITIES -> {
-                                appDetailListTab(context, "Daftar Aktivitas", loaded.activityItems, "Tidak ada aktivitas terdaftar")
+                                appDetailListTab(context, context.getString(R.string.app_detail_section_activities), loaded.activityItems, context.getString(R.string.app_detail_empty_activities))
                             }
                             AppDetailTab.SERVICES -> {
-                                appDetailListTab(context, "Daftar Layanan", loaded.serviceItems, "Tidak ada layanan terdaftar")
+                                appDetailListTab(context, context.getString(R.string.app_detail_section_services), loaded.serviceItems, context.getString(R.string.app_detail_empty_services))
                             }
                             AppDetailTab.RECEIVERS -> {
-                                appDetailListTab(context, "Daftar Broadcast Receiver", loaded.receiverItems, "Tidak ada receiver terdaftar")
+                                appDetailListTab(context, context.getString(R.string.app_detail_section_receivers), loaded.receiverItems, context.getString(R.string.app_detail_empty_receivers))
                             }
                             AppDetailTab.PROVIDERS -> {
-                                appDetailListTab(context, "Daftar Content Provider", loaded.providerItems, "Tidak ada provider terdaftar")
+                                appDetailListTab(context, context.getString(R.string.app_detail_section_providers), loaded.providerItems, context.getString(R.string.app_detail_empty_providers))
                             }
                             AppDetailTab.SIGNATURES -> {
-                                appDetailListTab(context, "Sertifikat Penandatanganan", loaded.signatureItems, "Sertifikat tidak tersedia")
+                                appDetailListTab(context, context.getString(R.string.app_detail_section_signatures), loaded.signatureItems, context.getString(R.string.app_detail_empty_signatures))
                             }
                         }
                     }
@@ -445,11 +471,11 @@ fun AppDetailBottomSheet(
     uninstallReasonDialog?.let { reason ->
         AlertDialog(
             onDismissRequest = { uninstallReasonDialog = null },
-            title = { Text("Tidak Dapat Mencopot Pemasangan") },
+            title = { Text(stringResource(R.string.app_detail_dialog_uninstall_title)) },
             text = { Text(reason) },
             confirmButton = {
                 TextButton(onClick = { uninstallReasonDialog = null }) {
-                    Text("Tutup")
+                    Text(stringResource(R.string.app_detail_dialog_uninstall_close))
                 }
             },
             dismissButton = if (app.isSystemApp) {
@@ -460,7 +486,7 @@ fun AppDetailBottomSheet(
                             openAppSystemSettings(context, app.packageName)
                         }
                     ) {
-                        Text("Buka Info Sistem")
+                        Text(stringResource(R.string.app_detail_dialog_uninstall_open_system))
                     }
                 }
             } else {
@@ -515,7 +541,7 @@ private fun LazyListScope.appDetailSection(
         key = { index, item -> "${title}_${index}_${item.label}" }
     ) { index, item ->
         SegmentedListItem(
-            onClick = { copyToClipboard(context, item.label, item.value) },
+            onClick = {},
             onLongClick = { copyToClipboard(context, item.label, item.value) },
             shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
             colors = ListItemDefaults.colors(
@@ -543,7 +569,7 @@ private fun LazyListScope.appDetailSection(
 private fun copyToClipboard(context: Context, label: String, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(R.string.common_copied_toast, label), Toast.LENGTH_SHORT).show()
 }
 
 private fun readFullAppDetails(context: Context, app: InstalledAppEntry): FullAppDetail {
@@ -606,28 +632,28 @@ private fun readFullAppDetails(context: Context, app: InstalledAppEntry): FullAp
     }
 
     val versionItems = listOf(
-        AppDetailItem("Versi Aplikasi", "${packageInfo?.versionName ?: "-"} ($versionCode)"),
-        AppDetailItem("Target SDK", appInfo?.targetSdkVersion?.let { "API $it" } ?: "-"),
-        AppDetailItem("Min SDK", appInfo?.minSdkVersion?.let { "API $it" } ?: "-"),
-        AppDetailItem("Pertama Dipasang", firstInstall),
-        AppDetailItem("Terakhir Diperbarui", lastUpdate),
-        AppDetailItem("Sumber Pemasang", installerLabel)
+        AppDetailItem(context.getString(R.string.app_detail_item_app_version), "${packageInfo?.versionName ?: "-"} ($versionCode)"),
+        AppDetailItem(context.getString(R.string.app_detail_item_target_sdk), appInfo?.targetSdkVersion?.let { "API $it" } ?: "-"),
+        AppDetailItem(context.getString(R.string.app_detail_item_min_sdk), appInfo?.minSdkVersion?.let { "API $it" } ?: "-"),
+        AppDetailItem(context.getString(R.string.app_detail_item_first_installed), firstInstall),
+        AppDetailItem(context.getString(R.string.app_detail_item_last_updated), lastUpdate),
+        AppDetailItem(context.getString(R.string.app_detail_item_installer_source), installerLabel)
     )
 
     val sourceDir = appInfo?.sourceDir ?: "-"
     val storageItems = listOf(
-        AppDetailItem("Ukuran APK", app.sizeText),
-        AppDetailItem("Tipe Aplikasi", if (app.isSystemApp) "Aplikasi Sistem" else "Aplikasi Pengguna"),
-        AppDetailItem("Jalur APK", sourceDir),
-        AppDetailItem("Direktori Data", appInfo?.dataDir ?: "-")
+        AppDetailItem(context.getString(R.string.app_detail_item_apk_size), app.sizeText),
+        AppDetailItem(context.getString(R.string.app_detail_item_app_type), if (app.isSystemApp) "Aplikasi Sistem" else "Aplikasi Pengguna"),
+        AppDetailItem(context.getString(R.string.app_detail_item_apk_path), sourceDir),
+        AppDetailItem(context.getString(R.string.app_detail_item_data_dir), appInfo?.dataDir ?: "-")
     )
 
-    val isDebuggable = if (appInfo != null && (appInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) "Ya" else "Tidak"
-    val isEnabled = if (appInfo?.enabled == true) "Aktif" else "Nonaktif"
+    val isDebuggable = if (appInfo != null && (appInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0) context.getString(R.string.app_detail_value_yes) else context.getString(R.string.app_detail_value_no)
+    val isEnabled = if (appInfo?.enabled == true) context.getString(R.string.status_active) else "Nonaktif"
     val securityItems = listOf(
-        AppDetailItem("Status Debuggable", isDebuggable),
-        AppDetailItem("Status Aplikasi", isEnabled),
-        AppDetailItem("UID Linux", appInfo?.uid?.toString() ?: "-")
+        AppDetailItem(context.getString(R.string.app_detail_item_debuggable), isDebuggable),
+        AppDetailItem(context.getString(R.string.app_detail_item_app_status), isEnabled),
+        AppDetailItem(context.getString(R.string.app_detail_item_uid), appInfo?.uid?.toString() ?: "-")
     )
 
     val reqPermissions = packageInfo?.requestedPermissions.orEmpty()
@@ -637,7 +663,7 @@ private fun readFullAppDetails(context: Context, app: InstalledAppEntry): FullAp
         AppDetailItem(
             label = perm.substringAfterLast("."),
             value = perm,
-            trailing = if (granted) "Diizinkan" else "Ditolak"
+            trailing = if (granted) context.getString(R.string.app_detail_value_granted) else context.getString(R.string.app_detail_value_denied)
         )
     }
 
@@ -645,7 +671,7 @@ private fun readFullAppDetails(context: Context, app: InstalledAppEntry): FullAp
         AppDetailItem(
             label = info.name.substringAfterLast("."),
             value = info.name,
-            trailing = if (info.exported) "Diekspor" else "Privat"
+            trailing = if (info.exported) context.getString(R.string.app_detail_value_exported) else context.getString(R.string.app_detail_value_private)
         )
     }
 
@@ -653,7 +679,7 @@ private fun readFullAppDetails(context: Context, app: InstalledAppEntry): FullAp
         AppDetailItem(
             label = info.name.substringAfterLast("."),
             value = info.name,
-            trailing = if (info.exported) "Diekspor" else "Privat"
+            trailing = if (info.exported) context.getString(R.string.app_detail_value_exported) else context.getString(R.string.app_detail_value_private)
         )
     }
 
@@ -661,7 +687,7 @@ private fun readFullAppDetails(context: Context, app: InstalledAppEntry): FullAp
         AppDetailItem(
             label = info.name.substringAfterLast("."),
             value = info.name,
-            trailing = if (info.exported) "Diekspor" else "Privat"
+            trailing = if (info.exported) context.getString(R.string.app_detail_value_exported) else context.getString(R.string.app_detail_value_private)
         )
     }
 
@@ -669,7 +695,7 @@ private fun readFullAppDetails(context: Context, app: InstalledAppEntry): FullAp
         AppDetailItem(
             label = info.name.substringAfterLast("."),
             value = "${info.name}\nAuthority: ${info.authority ?: "-"}",
-            trailing = if (info.exported) "Diekspor" else "Privat"
+            trailing = if (info.exported) context.getString(R.string.app_detail_value_exported) else context.getString(R.string.app_detail_value_private)
         )
     }
 
@@ -687,9 +713,9 @@ private fun readFullAppDetails(context: Context, app: InstalledAppEntry): FullAp
             }
             signers?.forEachIndexed { idx, sig ->
                 val bytes = sig.toByteArray()
-                val prefix = if (signers.size > 1) "Sertifikat #${idx + 1} • " else ""
-                add(AppDetailItem("${prefix}SHA-256", digestHex(bytes, "SHA-256")))
-                add(AppDetailItem("${prefix}SHA-1", digestHex(bytes, "SHA-1")))
+                val prefix = if (signers.size > 1) context.getString(R.string.certificate_prefix, idx + 1) else ""
+                add(AppDetailItem("$prefix${context.getString(R.string.certificate_sha256)}", digestHex(bytes, "SHA-256")))
+                add(AppDetailItem("$prefix${context.getString(R.string.certificate_sha1)}", digestHex(bytes, "SHA-1")))
             }
         }
     }
@@ -719,7 +745,7 @@ private fun launchApp(context: Context, packageName: String) {
     if (launchIntent != null) {
         context.startActivity(launchIntent)
     } else {
-        Toast.makeText(context, "Aplikasi tidak memiliki antarmuka utama", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.app_detail_msg_no_launcher), Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -743,7 +769,7 @@ private fun launchUninstall(context: Context, packageName: String) {
         }
         context.startActivity(uninstallIntent)
     }.onFailure {
-        Toast.makeText(context, "Gagal memulai uninstaller", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.app_detail_msg_uninstaller_failed), Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -772,5 +798,5 @@ private fun shareApp(context: Context, appName: String, packageName: String) {
             "$appName\nhttps://play.google.com/store/apps/details?id=$packageName"
         )
     }
-    context.startActivity(Intent.createChooser(sendIntent, "Bagikan $appName"))
+    context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.app_detail_share_chooser, appName)))
 }

@@ -33,7 +33,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import java.util.Locale
 
@@ -77,13 +79,13 @@ fun BarometerTestScreen(
     }
 
     val items = listOf(
-        "Tekanan Udara (hPa)" to if (hasReading) String.format(Locale.US, "%.2f hPa", pressureHpa) else "Menunggu...",
-        "Tekanan Atmosfer (atm)" to if (hasReading) String.format(Locale.US, "%.4f atm", pressureHpa / 1013.25f) else "-",
-        "Estimasi Ketinggian" to if (hasReading) String.format(Locale.US, "%.1f m dpl", altitudeMeters) else "-"
+        stringResource(R.string.baro_pressure) to if (hasReading) String.format(Locale.US, "%.2f hPa", pressureHpa) else stringResource(R.string.baro_waiting),
+        stringResource(R.string.baro_pressure_atm) to if (hasReading) String.format(Locale.US, "%.4f atm", pressureHpa / 1013.25f) else "-",
+        stringResource(R.string.baro_altitude) to if (hasReading) String.format(Locale.US, "%.1f m dpl", altitudeMeters) else "-"
     )
 
     TestDetailScaffold(
-        title = "Barometer",
+        title = stringResource(R.string.test_title_barometer),
         isPassEnabled = hasReading,
         onBack = onBack,
         onFail = onFail,
@@ -122,7 +124,7 @@ fun BarometerTestScreen(
                 text = if (hasReading) {
                     String.format(Locale.US, "%.1f hPa", pressureHpa)
                 } else {
-                    "Membaca sensor..."
+                    stringResource(R.string.baro_reading_sensor)
                 },
                 style = MaterialTheme.typography.headlineLarge,
                 modifier = Modifier.padding(top = 16.dp)
@@ -134,7 +136,7 @@ fun BarometerTestScreen(
                 modifier = Modifier.padding(top = 8.dp)
             ) {
                 Text(
-                    text = pressureSensor?.name ?: "Sensor Barometer",
+                    text = pressureSensor?.name ?: stringResource(R.string.baro_sensor_name),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)

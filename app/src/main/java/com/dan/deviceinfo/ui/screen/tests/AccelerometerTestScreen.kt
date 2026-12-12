@@ -33,19 +33,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import kotlin.math.sqrt
 
 private enum class AccelGesture(
-    val title: String,
-    val instruction: String
+    @androidx.annotation.StringRes val titleRes: Int,
+    @androidx.annotation.StringRes val instructionRes: Int
 ) {
-    TILT_LEFT("Miringkan ke kiri", "Sisi kiri menghadap ke bawah"),
-    TILT_RIGHT("Miringkan ke kanan", "Sisi kanan menghadap ke bawah"),
-    TILT_FORWARD("Miringkan ke depan", "Sisi atas menghadap ke bawah"),
-    TILT_BACKWARD("Miringkan ke belakang", "Sisi bawah menghadap ke bawah"),
-    SHAKE("Goyangkan", "Goyangkan beberapa kali dengan cepat")
+    TILT_LEFT(R.string.accel_tilt_left, R.string.accel_tilt_left_desc),
+    TILT_RIGHT(R.string.accel_tilt_right, R.string.accel_tilt_right_desc),
+    TILT_FORWARD(R.string.accel_tilt_forward, R.string.accel_tilt_forward_desc),
+    TILT_BACKWARD(R.string.accel_tilt_backward, R.string.accel_tilt_backward_desc),
+    SHAKE(R.string.accel_shake, R.string.accel_shake_desc)
 }
 
 @Composable
@@ -100,11 +102,11 @@ fun AccelerometerTestScreen(
     val nextGesture = gestures.firstOrNull { detected[it] != true }
 
     TestDetailScaffold(
-        title = "Akselerometer",
+        title = stringResource(R.string.test_title_accelerometer),
         promptText = if (allDone) {
-            "Semua gerakan terdeteksi. Apakah sensor berfungsi?"
+            stringResource(R.string.accel_prompt_done)
         } else {
-            "Lakukan setiap gerakan. Jika tidak ada yang terdeteksi, ketuk Gagal."
+            stringResource(R.string.accel_prompt_todo)
         },
         isPassEnabled = allDone,
         onBack = onBack,
@@ -148,9 +150,9 @@ fun AccelerometerTestScreen(
 
             Text(
                 text = when {
-                    accelSensor == null -> "Akselerometer tidak tersedia"
-                    allDone -> "Akselerometer berfungsi"
-                    else -> nextGesture?.title.orEmpty()
+                    accelSensor == null -> stringResource(R.string.accel_status_unavailable)
+                    allDone -> stringResource(R.string.accel_status_working)
+                    else -> nextGesture?.let { stringResource(it.titleRes) }.orEmpty()
                 },
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(top = 14.dp)
@@ -185,9 +187,9 @@ fun AccelerometerTestScreen(
                             )
                         },
                         supportingContent = {
-                            Text(if (isDone) "Terdeteksi" else gesture.instruction)
+                            Text(if (isDone) stringResource(R.string.accel_detected) else stringResource(gesture.instructionRes))
                         },
-                        content = { Text(gesture.title) }
+                        content = { Text(stringResource(gesture.titleRes)) }
                     )
                 }
             }

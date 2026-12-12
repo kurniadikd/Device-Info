@@ -34,9 +34,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import kotlin.math.max
 
@@ -156,11 +159,11 @@ fun MultitouchTestScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Sentuhan: ${activePointers.size}",
+                        text = stringResource(R.string.multitouch_touches, activePointers.size),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
-                        text = "Maksimal: $maxTouches",
+                        text = stringResource(R.string.multitouch_max, maxTouches),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )

@@ -34,10 +34,14 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.annotation.StringRes
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ads.AdUnitIds
+import com.dan.deviceinfo.ui.components.nativeAdSection
 import com.dan.deviceinfo.ui.screen.tests.AccelerometerTestScreen
 import com.dan.deviceinfo.ui.screen.tests.BarometerTestScreen
 import com.dan.deviceinfo.ui.screen.tests.BluetoothTestScreen
@@ -66,41 +70,41 @@ import com.dan.deviceinfo.ui.screen.tests.VibrationTestScreen
 import com.dan.deviceinfo.ui.screen.tests.VolumeButtonsTestScreen
 import com.dan.deviceinfo.ui.screen.tests.WifiTestScreen
 
-private enum class HardwareTestId(val title: String, val description: String) {
-    DISPLAY("Tampilan", "Verifikasi kejelasan warna & piksel layar"),
-    BRIGHTNESS("Kecerahan Layar", "Uji responsivitas tingkat kecerahan layar"),
-    MULTITOUCH("Multisentuh", "Dukungan sentuhan banyak jari"),
-    TOUCHSCREEN("Layar Sentuh", "Responsivitas layar sentuh"),
-    CAMERA("Kamera", "Uji setiap lensa kamera secara individu"),
-    FLASHLIGHT("Senter", "Ketuk untuk menguji lampu senter"),
-    LOUDSPEAKER("Loudspeaker", "Ketuk untuk menguji speaker utama"),
-    EARPIECE("Speaker Telinga", "Dukungan speaker panggilan telepon"),
-    HEADSET("Headset & Audio", "Deteksi audio eksternal & uji stereo Kiri/Kanan"),
-    MICROPHONE("Mikrofon", "Dukungan perekaman suara mikrofon"),
-    PROXIMITY("Kedekatan Telinga", "Ketuk untuk menguji sensor jarak"),
-    LIGHT("Sensor Cahaya", "Ketuk untuk menguji sensor cahaya sekitar"),
-    ACCELEROMETER("Akselerometer", "Ketuk untuk menguji arah akselerasi"),
-    GYROSCOPE("Giroskop", "Ketuk untuk menguji rotasi 3-sumbu"),
-    COMPASS("Kompas", "Ketuk untuk menguji arah & medan magnet"),
-    BAROMETER("Barometer", "Ketuk untuk menguji sensor tekanan udara"),
-    STEP_COUNTER("Penghitung Langkah", "Ketuk untuk menguji detektor langkah"),
-    CHARGING("Mengisi Daya", "Ketuk untuk memeriksa pengisian daya"),
-    USB_OTG("USB OTG", "Deteksi perangkat eksternal via USB Host"),
-    VIBRATION("Getaran", "Ketuk untuk menguji motor getar"),
-    WIFI("Wi-Fi", "Uji status adapter & detail koneksi Wi-Fi"),
-    BLUETOOTH("Bluetooth", "Ketuk untuk memeriksa adapter Bluetooth"),
-    GPS("GPS & GNSS", "Uji penguncian satelit & koordinat lokasi"),
-    NFC("NFC", "Uji pembacaan kartu/tag NFC"),
-    CELLULAR("SIM & Seluler", "Periksa status kartu SIM & jaringan seluler"),
-    FINGERPRINT("Tes Sidik Jari", "Ketuk untuk memeriksa autentikasi sidik jari"),
-    VOLUME_BUTTONS("Tombol Volume", "Verifikasi tombol fisik Volume Naik dan Turun")
+private enum class HardwareTestId(@StringRes val titleRes: Int, @StringRes val descRes: Int) {
+    DISPLAY(R.string.test_title_display, R.string.test_desc_display),
+    BRIGHTNESS(R.string.test_title_brightness, R.string.test_desc_brightness),
+    MULTITOUCH(R.string.test_title_multitouch, R.string.test_desc_multitouch),
+    TOUCHSCREEN(R.string.test_title_touchscreen, R.string.test_desc_touchscreen),
+    CAMERA(R.string.test_title_camera, R.string.test_desc_camera),
+    FLASHLIGHT(R.string.test_title_flashlight, R.string.test_desc_flashlight),
+    LOUDSPEAKER(R.string.test_title_loudspeaker, R.string.test_desc_loudspeaker),
+    EARPIECE(R.string.test_title_earpiece, R.string.test_desc_earpiece),
+    HEADSET(R.string.test_title_headset, R.string.test_desc_headset),
+    MICROPHONE(R.string.test_title_microphone, R.string.test_desc_microphone),
+    PROXIMITY(R.string.test_title_proximity, R.string.test_desc_proximity),
+    LIGHT(R.string.test_title_light, R.string.test_desc_light),
+    ACCELEROMETER(R.string.test_title_accelerometer, R.string.test_desc_accelerometer),
+    GYROSCOPE(R.string.test_title_gyroscope, R.string.test_desc_gyroscope),
+    COMPASS(R.string.test_title_compass, R.string.test_desc_compass),
+    BAROMETER(R.string.test_title_barometer, R.string.test_desc_barometer),
+    STEP_COUNTER(R.string.test_title_step_counter, R.string.test_desc_step_counter),
+    CHARGING(R.string.test_title_charging, R.string.test_desc_charging),
+    USB_OTG(R.string.test_title_usb_otg, R.string.test_desc_usb_otg),
+    VIBRATION(R.string.test_title_vibration, R.string.test_desc_vibration),
+    WIFI(R.string.test_title_wifi, R.string.test_desc_wifi),
+    BLUETOOTH(R.string.test_title_bluetooth, R.string.test_desc_bluetooth),
+    GPS(R.string.test_title_gps, R.string.test_desc_gps),
+    NFC(R.string.test_title_nfc, R.string.test_desc_nfc),
+    CELLULAR(R.string.test_title_cellular, R.string.test_desc_cellular),
+    FINGERPRINT(R.string.test_title_fingerprint, R.string.test_desc_fingerprint),
+    VOLUME_BUTTONS(R.string.test_title_volume_buttons, R.string.test_desc_volume_buttons)
 }
 
-private enum class TestResult(val label: String) {
-    UNTESTED("Belum Diuji"),
-    PASSED("Lulus"),
-    FAILED("Gagal"),
-    UNAVAILABLE("Tidak Tersedia")
+private enum class TestResult(@StringRes val labelRes: Int) {
+    UNTESTED(R.string.test_result_untested),
+    PASSED(R.string.test_result_passed),
+    FAILED(R.string.test_result_failed),
+    UNAVAILABLE(R.string.test_result_unavailable)
 }
 
 @Composable
@@ -137,9 +141,11 @@ fun TestsScreen(modifier: Modifier = Modifier) {
         contentPadding = ListItemDefaults.ContentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
+        nativeAdSection(adUnitId = AdUnitIds.TESTS)
+
         item(key = "header_interactive") {
             Text(
-                text = "Interaktif",
+                text = context.getString(R.string.tests_header_interactive),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(
@@ -162,7 +168,7 @@ fun TestsScreen(modifier: Modifier = Modifier) {
                     if (currentStatus == TestResult.UNAVAILABLE) {
                         Toast.makeText(
                             context,
-                            "${test.title} tidak tersedia di perangkat ini",
+                            context.getString(R.string.tests_unavailable_toast, context.getString(test.titleRes)),
                             Toast.LENGTH_SHORT
                         ).show()
                     } else {
@@ -172,13 +178,13 @@ fun TestsScreen(modifier: Modifier = Modifier) {
                 onLongClick = {
                     copyTestValue(
                         context,
-                        test.title,
-                        "${currentStatus.label} • ${test.description}"
+                        context.getString(test.titleRes),
+                        context.getString(R.string.tests_copy_text, context.getString(currentStatus.labelRes), context.getString(test.descRes))
                     )
                 },
                 shapes = ListItemDefaults.segmentedShapes(index = index, count = totalCount),
                 colors = itemColors,
-                supportingContent = { Text(test.description) },
+                supportingContent = { Text(context.getString(test.descRes)) },
                 trailingContent = {
                     Text(
                         text = when (currentStatus) {
@@ -196,7 +202,7 @@ fun TestsScreen(modifier: Modifier = Modifier) {
                         }
                     )
                 },
-                content = { Text(test.title) }
+                content = { Text(context.getString(test.titleRes)) }
             )
         }
     }
@@ -260,7 +266,7 @@ fun TestsScreen(modifier: Modifier = Modifier) {
 private fun copyTestValue(context: Context, label: String, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(R.string.common_copied_toast, label), Toast.LENGTH_SHORT).show()
 }
 
 private fun findFlashCameraId(cameraManager: CameraManager): String? = runCatching {

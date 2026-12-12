@@ -1,5 +1,6 @@
 package com.dan.deviceinfo.ui.theme
 
+import android.content.Context
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.saveable.Saver
@@ -69,14 +70,13 @@ data class AppColorTheme(
 ) {
     val isSystem: Boolean get() = seedColor == null
 
-    val label: String
-        get() {
-            val seed = seedColor
-            return when {
-                seed == null -> "Sistem"
-                else -> presetNameFor(seed) ?: colorToHex(seed)
-            }
+    fun label(context: Context): String {
+        val seed = seedColor
+        return when {
+            seed == null -> context.getString(R.string.theme_system)
+            else -> presetNameFor(seed) ?: colorToHex(seed)
         }
+    }
 
     fun serialize(): String =
         if (isSystem) "SYSTEM" else "${colorToHex(seedColor!!)}|${style.name}"

@@ -38,15 +38,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import kotlinx.coroutines.delay
 import java.util.Locale
 
 private data class ChargingTestState(
     val isPlugged: Boolean = false,
-    val powerSourceLabel: String = "Belum tersambung",
+    val powerSourceLabel: String,
     val isCharging: Boolean = false,
     val voltageMv: Int = 0,
     val tempCelsius: Double = 0.0
@@ -61,13 +63,15 @@ fun ChargingTestScreen(
     val context = LocalContext.current
     val batteryManager = remember { context.getSystemService(BatteryManager::class.java) }
 
-    var batteryState by remember { mutableStateOf(ChargingTestState()) }
+    var batteryState by remember {
+        mutableStateOf(ChargingTestState(powerSourceLabel = context.getString(R.string.charge_not_connected)))
+    }
     var currentMa by remember { mutableIntStateOf(0) }
 
     DisposableEffect(context) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
-                if (intent != null) batteryState = parseChargingIntent(intent)
+                if (intent != null) batteryState = parseChargingIntent(context, intent)
             }
         }
         val sticky = ContextCompat.registerReceiver(
@@ -76,7 +80,7 @@ fun ChargingTestScreen(
             IntentFilter(Intent.ACTION_BATTERY_CHANGED),
             ContextCompat.RECEIVER_EXPORTED
         )
-        if (sticky != null) batteryState = parseChargingIntent(sticky)
+        if (sticky != null) batteryState = parseChargingIntent(context, sticky)
         onDispose { context.unregisterReceiver(receiver) }
     }
 
@@ -99,28 +103,28 @@ fun ChargingTestScreen(
 
     val steps = listOf(
         Triple(
-            "Sambungkan pengisi daya",
-            if (step1Plugged) "Pengisi daya tersambung • ${batteryState.powerSourceLabel}" else "Menunggu pengisi daya...",
+            stringResource(R.string.charge_step_plug),
+            if (step1Plugged) stringResource(R.string.charge_plugged, batteryState.powerSourceLabel) else stringResource(R.string.charge_wait_plug),
             step1Plugged
         ),
         Triple(
-            "Pengisian daya terdeteksi",
-            if (step2Charging) "Ponsel menunjukkan daya sedang diisi" else "Belum terdeteksi",
+            stringResource(R.string.charge_step_detected),
+            if (step2Charging) stringResource(R.string.charge_charging_now) else stringResource(R.string.charge_not_detected),
             step2Charging
         ),
         Triple(
-            "Arus listrik mengalir",
-            if (step3Current) "+$currentMa mA" else "Memeriksa arus listrik",
+            stringResource(R.string.charge_step_current),
+            if (step3Current) "+$currentMa mA" else stringResource(R.string.charge_checking_current),
             step3Current
         )
     )
 
     TestDetailScaffold(
-        title = "Mengisi Daya",
+        title = stringResource(R.string.test_title_charging),
         promptText = if (allReady) {
-            "Pengisian daya berfungsi. Apakah ponsel mengisi daya sebagaimana mestinya?"
+            stringResource(R.string.charge_prompt_ok)
         } else {
-            "Sambungkan pengisi daya. Jika tidak terjadi apa-apa, ketuk Gagal."
+            stringResource(R.string.charge_prompt_plug)
         },
         isPassEnabled = allReady,
         onBack = onBack,
@@ -163,7 +167,7 @@ fun ChargingTestScreen(
             }
 
             Text(
-                text = if (allReady) "Pengisian daya berfungsi" else "Memeriksa pengisian daya...",
+                text = if (allReady) stringResource(R.string.charge_status_ok) else stringResource(R.string.charge_status_checking),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(top = 14.dp)
             )
@@ -226,15 +230,15 @@ fun ChargingTestScreen(
     }
 }
 
-private fun parseChargingIntent(intent: Intent): ChargingTestState {
+private fun parseChargingIntent(context: Context, intent: Intent): ChargingTestState {
     val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
     val sourceLabel = when {
-        plugged == BatteryManager.BATTERY_PLUGGED_AC -> "Adaptor AC"
-        plugged == BatteryManager.BATTERY_PLUGGED_USB -> "Port USB"
-        plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS -> "Nirkabel"
+        plugged == BatteryManager.BATTERY_PLUGGED_AC -> context.getString(R.string.charge_source_ac)
+        plugged == BatteryManager.BATTERY_PLUGGED_USB -> context.getString(R.string.charge_source_usb)
+        plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS -> context.getString(R.string.charge_source_wireless)
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            plugged == BatteryManager.BATTERY_PLUGGED_DOCK -> "Dock"
-        else -> "Belum tersambung"
+            plugged == BatteryManager.BATTERY_PLUGGED_DOCK -> context.getString(R.string.charge_source_dock)
+        else -> context.getString(R.string.charge_not_connected)
     }
 
     val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)

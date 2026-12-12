@@ -38,18 +38,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 
 private enum class DisplayPattern(
-    val title: String,
-    val subtitle: String
+    @androidx.annotation.StringRes val titleRes: Int,
+    @androidx.annotation.StringRes val subtitleRes: Int
 ) {
-    SOLID_COLORS("Warna", "5 warna solid"),
-    GRADIENT("Gradien", "Peralihan warna halus"),
-    GRID("Kisi", "Garis lurus"),
-    GRAY("Abu-abu", "Bercak tidak merata"),
-    CHECKERBOARD("Pola papan catur", "Ketajaman"),
-    BURN_IN("Burn-in layar", "Gambar tertinggal")
+    SOLID_COLORS(R.string.disp_pattern_solid, R.string.disp_pattern_solid_sub),
+    GRADIENT(R.string.disp_pattern_gradient, R.string.disp_pattern_gradient_sub),
+    GRID(R.string.disp_pattern_grid, R.string.disp_pattern_grid_sub),
+    GRAY(R.string.disp_pattern_gray, R.string.disp_pattern_gray_sub),
+    CHECKERBOARD(R.string.disp_pattern_checker, R.string.disp_pattern_checker_sub),
+    BURN_IN(R.string.disp_pattern_burnin, R.string.disp_pattern_burnin_sub)
 }
 
 private val SolidTestColors = listOf(
@@ -71,13 +73,13 @@ fun DisplayTestScreen(
     val checkedPatterns = remember { mutableStateMapOf<DisplayPattern, Boolean>() }
 
     val prompt = if (checkedPatterns.isEmpty()) {
-        "Ketuk salah satu pola di atas untuk menguji layar dalam mode penuh."
+        stringResource(R.string.disp_prompt_pick)
     } else {
-        "Apakah layar menampilkan warna dan pola dengan sempurna?"
+        stringResource(R.string.disp_prompt_verify)
     }
 
     TestDetailScaffold(
-        title = "Tampilan",
+        title = stringResource(R.string.test_title_display),
         promptText = prompt,
         isPassEnabled = checkedPatterns.isNotEmpty(),
         onBack = onBack,
@@ -121,11 +123,15 @@ fun DisplayTestScreen(
                                 .clip(MaterialTheme.shapes.medium)
                         )
                         Text(
-                            text = if (isChecked) "${pattern.title} ✓" else pattern.title,
+                            text = if (isChecked) {
+                                "${stringResource(pattern.titleRes)} ✓"
+                            } else {
+                                stringResource(pattern.titleRes)
+                            },
                             style = MaterialTheme.typography.titleSmall
                         )
                         Text(
-                            text = pattern.subtitle,
+                            text = stringResource(pattern.subtitleRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -139,9 +145,9 @@ fun DisplayTestScreen(
         BackHandler { activePattern = null }
         val interactionSource = remember { MutableInteractionSource() }
         val hintText = if (pattern == DisplayPattern.SOLID_COLORS) {
-            "Ketuk untuk melanjutkan • ${solidColorIndex + 1} dari ${SolidTestColors.size}"
+            stringResource(R.string.disp_hint_progress, solidColorIndex + 1, SolidTestColors.size)
         } else {
-            "Ketuk setelah selesai"
+            stringResource(R.string.disp_hint_done)
         }
 
         Box(

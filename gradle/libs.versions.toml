@@ -13,6 +13,8 @@ serialization = "1.12.0"
 materialSymbols = "1.1.6"
 coroutines = "1.11.0"
 camerax = "1.7.0"
+adsMobileSdk = "1.7.0"
+billing = "9.2.1"
 
 [libraries]
 # Core & Lifecycle
@@ -56,6 +58,12 @@ androidx-camera-core = { group = "androidx.camera", name = "camera-core", versio
 androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
 androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
 androidx-camera-compose = { group = "androidx.camera", name = "camera-compose", version.ref = "camerax" }
+
+# Google Mobile Ads Next-Gen SDK
+ads-mobile-sdk = { group = "com.google.android.libraries.ads.mobile.sdk", name = "ads-mobile-sdk", version.ref = "adsMobileSdk" }
+
+# Google Play Billing Library
+androidx-billing-ktx = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "billing" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

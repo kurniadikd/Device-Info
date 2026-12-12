@@ -32,23 +32,27 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.annotation.StringRes
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ads.AdUnitIds
+import com.dan.deviceinfo.ui.components.nativeAdSection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private enum class CodecDirection(val label: String) {
-    DECODER("Dekoder"),
-    ENCODER("Enkoder")
+private enum class CodecDirection(@StringRes val labelRes: Int) {
+    DECODER(R.string.codec_direction_decoder),
+    ENCODER(R.string.codec_direction_encoder)
 }
 
-private enum class CodecMediaFilter(val label: String) {
-    ALL("Semua"),
-    VIDEO("Video"),
-    AUDIO("Audio")
+private enum class CodecMediaFilter(@StringRes val labelRes: Int) {
+    ALL(R.string.codec_filter_all),
+    VIDEO(R.string.codec_filter_video),
+    AUDIO(R.string.codec_filter_audio)
 }
 
 private data class CodecEntry(
@@ -75,11 +79,12 @@ fun CodecScreen(modifier: Modifier = Modifier) {
     var mediaFilter by rememberSaveable { mutableStateOf(CodecMediaFilter.ALL) }
 
     LaunchedEffect(Unit) {
-        allCodecs = withContext(Dispatchers.Default) { readDeviceCodecs() }
+        allCodecs = withContext(Dispatchers.Default) { readDeviceCodecs(context) }
     }
 
     val hardwareSupport = remember(allCodecs, direction) {
         computeHardwareSupport(
+            context = context,
             codecs = allCodecs,
             isEncoder = direction == CodecDirection.ENCODER
         )
@@ -127,7 +132,7 @@ fun CodecScreen(modifier: Modifier = Modifier) {
                             .weight(1f)
                             .semantics { role = Role.RadioButton }
                     ) {
-                        Text(option.label, maxLines = 1)
+                        Text(context.getString(option.labelRes), maxLines = 1)
                     }
                 }
             }
@@ -149,7 +154,7 @@ fun CodecScreen(modifier: Modifier = Modifier) {
                             .weight(1f)
                             .semantics { role = Role.RadioButton }
                     ) {
-                        Text(option.label, maxLines = 1)
+                        Text(context.getString(option.labelRes), maxLines = 1)
                     }
                 }
             }
@@ -157,7 +162,7 @@ fun CodecScreen(modifier: Modifier = Modifier) {
 
         item(key = "header_hw") {
             Text(
-                text = "Dukungan Perangkat Keras (${direction.label})",
+                text = context.getString(R.string.codec_header_hw, context.getString(direction.labelRes)),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(
@@ -174,7 +179,7 @@ fun CodecScreen(modifier: Modifier = Modifier) {
             key = { _, item -> "hw_${item.name}" }
         ) { index, item ->
             SegmentedListItem(
-                onClick = { copyCodecValue(context, item.name, item.status) },
+                onClick = {},
                 onLongClick = { copyCodecValue(context, item.name, item.status) },
                 shapes = ListItemDefaults.segmentedShapes(index = index, count = hardwareSupport.size),
                 colors = itemColors,
@@ -193,13 +198,15 @@ fun CodecScreen(modifier: Modifier = Modifier) {
             )
         }
 
+        nativeAdSection(adUnitId = AdUnitIds.CODEC)
+
         item(key = "spacer_hw") {
             Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
         }
 
         item(key = "header_list") {
             Text(
-                text = "Daftar ${direction.label} (${filteredCodecs.size})",
+                text = context.getString(R.string.codec_header_list, context.getString(direction.labelRes), filteredCodecs.size),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(
@@ -219,7 +226,7 @@ fun CodecScreen(modifier: Modifier = Modifier) {
             val subtitle = "${codec.componentName}\n${codec.mimeTypes.joinToString(", ")}"
 
             SegmentedListItem(
-                onClick = { copyCodecValue(context, codec.title, subtitle) },
+                onClick = {},
                 onLongClick = { copyCodecValue(context, codec.title, subtitle) },
                 shapes = ListItemDefaults.segmentedShapes(index = index, count = filteredCodecs.size),
                 colors = itemColors,
@@ -244,10 +251,10 @@ fun CodecScreen(modifier: Modifier = Modifier) {
 private fun copyCodecValue(context: Context, label: String, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(R.string.common_copied_toast, label), Toast.LENGTH_SHORT).show()
 }
 
-private fun readDeviceCodecs(): List<CodecEntry> {
+private fun readDeviceCodecs(context: Context): List<CodecEntry> {
     val codecInfos = runCatching {
         MediaCodecList(MediaCodecList.ALL_CODECS).codecInfos
     }.getOrDefault(emptyArray())
@@ -261,7 +268,7 @@ private fun readDeviceCodecs(): List<CodecEntry> {
             val isHardware = resolveIsHardware(info)
             val isVideo = types.any { it.startsWith("video/", ignoreCase = true) }
             val isAudio = types.any { it.startsWith("audio/", ignoreCase = true) }
-            val role = if (info.isEncoder) "Enkoder" else "Dekoder"
+            val role = if (info.isEncoder) context.getString(R.string.codec_direction_encoder) else context.getString(R.string.codec_direction_decoder)
             val label = "${mapCodecDisplayName(types.firstOrNull())} $role".trim()
 
             CodecEntry(
@@ -285,6 +292,7 @@ private fun resolveIsHardware(info: MediaCodecInfo): Boolean =
     }
 
 private fun computeHardwareSupport(
+    context: Context,
     codecs: List<CodecEntry>,
     isEncoder: Boolean
 ): List<HardwareSupportItem> {
@@ -305,7 +313,7 @@ private fun computeHardwareSupport(
         val status = when {
             matching.any { it.isHardware } -> "HW"
             matching.isNotEmpty() -> "SW"
-            else -> "Tidak Didukung"
+            else -> context.getString(R.string.codec_not_supported)
         }
         HardwareSupportItem(name = name, status = status)
     }

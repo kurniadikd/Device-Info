@@ -41,7 +41,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -70,13 +72,13 @@ fun HeadsetTestScreen(
         val devices = audioManager?.getDevices(AudioManager.GET_DEVICES_OUTPUTS).orEmpty()
         connectedOutputs = devices.mapNotNull { device ->
             when {
-                device.type == AudioDeviceInfo.TYPE_WIRED_HEADSET -> "Headset Kabel (3.5mm)"
-                device.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "Headphone Kabel"
-                device.type == AudioDeviceInfo.TYPE_USB_HEADSET -> "Headset USB-C"
-                device.type == AudioDeviceInfo.TYPE_USB_DEVICE -> "Audio USB"
-                device.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth (${device.productName})"
+                device.type == AudioDeviceInfo.TYPE_WIRED_HEADSET -> context.getString(R.string.headset_device_wired)
+                device.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> context.getString(R.string.headset_device_wired_hp)
+                device.type == AudioDeviceInfo.TYPE_USB_HEADSET -> context.getString(R.string.headset_device_usb_c)
+                device.type == AudioDeviceInfo.TYPE_USB_DEVICE -> context.getString(R.string.headset_device_usb)
+                device.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> context.getString(R.string.headset_device_bt, device.productName)
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                    device.type == AudioDeviceInfo.TYPE_BLE_HEADSET -> "LE Audio (${device.productName})"
+                    device.type == AudioDeviceInfo.TYPE_BLE_HEADSET -> context.getString(R.string.headset_device_le, device.productName)
                 else -> null
             }
         }.distinct()
@@ -96,16 +98,16 @@ fun HeadsetTestScreen(
 
     val steps = listOf(
         Triple(
-            "Perangkat audio eksternal",
-            connectedOutputs.firstOrNull() ?: "Sambungkan headset 3.5mm / USB-C / Bluetooth",
+            stringResource(R.string.headset_step_device),
+            connectedOutputs.firstOrNull() ?: stringResource(R.string.headset_connect_prompt),
             connectedOutputs.isNotEmpty()
         ),
-        Triple("Uji suara kanal kiri", if (leftTested) "Nada kiri diputar" else "Ketuk tombol Kiri", leftTested),
-        Triple("Uji suara kanal kanan", if (rightTested) "Nada kanan diputar" else "Ketuk tombol Kanan", rightTested)
+        Triple(stringResource(R.string.headset_step_left), if (leftTested) stringResource(R.string.headset_left_played) else stringResource(R.string.headset_tap_left), leftTested),
+        Triple(stringResource(R.string.headset_step_right), if (rightTested) stringResource(R.string.headset_right_played) else stringResource(R.string.headset_tap_right), rightTested)
     )
 
     TestDetailScaffold(
-        title = "Headset & Audio",
+        title = stringResource(R.string.test_title_headset),
         isPassEnabled = connectedOutputs.isNotEmpty() && leftTested && rightTested,
         onBack = onBack,
         onFail = onFail,
@@ -142,9 +144,9 @@ fun HeadsetTestScreen(
 
             Text(
                 text = if (connectedOutputs.isNotEmpty()) {
-                    "${connectedOutputs.size} Audio Eksternal Terhubung"
+                    stringResource(R.string.headset_connected_count, connectedOutputs.size)
                 } else {
-                    "Belum Ada Headset Terhubung"
+                    stringResource(R.string.headset_none)
                 },
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(top = 14.dp)
@@ -198,7 +200,7 @@ fun HeadsetTestScreen(
                         }
                     }
                 ) {
-                    Text("Putar Kiri")
+                    Text(stringResource(R.string.headset_play_left))
                 }
 
                 Button(
@@ -213,7 +215,7 @@ fun HeadsetTestScreen(
                         }
                     }
                 ) {
-                    Text("Putar Kanan")
+                    Text(stringResource(R.string.headset_play_right))
                 }
             }
         }

@@ -57,6 +57,11 @@ android {
     }
 }
 
+configurations.configureEach {
+    exclude(group = "com.google.android.gms", module = "play-services-ads")
+    exclude(group = "com.google.android.gms", module = "play-services-ads-lite")
+}
+
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
@@ -106,4 +111,10 @@ dependencies {
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.compose)
+
+    // Google Mobile Ads Next-Gen SDK
+    implementation(libs.ads.mobile.sdk)
+
+    // Google Play Billing Library
+    implementation(libs.androidx.billing.ktx)
 }

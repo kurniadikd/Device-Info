@@ -5,7 +5,11 @@
 
 package com.dan.deviceinfo.ui.screen
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -50,10 +54,14 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.core.net.toUri
 import com.dan.deviceinfo.BuildConfig
 import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ads.AdUnitIds
+import com.dan.deviceinfo.billing.BillingManager
 import com.dan.deviceinfo.ui.components.LanguagePickerSheet
+import com.dan.deviceinfo.ui.components.NativeAdSection
 import com.dan.deviceinfo.ui.theme.AppColorTheme
 import com.dan.deviceinfo.ui.theme.ThemeMode
 import com.dan.deviceinfo.util.AppLanguageManager
@@ -186,7 +194,7 @@ fun SettingsScreen(
                         SettingsValueListItem(
                             title = stringResource(R.string.settings_theme_color_label),
                             subtitle = stringResource(R.string.settings_theme_color_sub),
-                            value = colorTheme.label,
+                            value = colorTheme.label(context),
                             index = 1,
                             count = 3,
                             onClick = onOpenColorThemePicker
@@ -201,6 +209,50 @@ fun SettingsScreen(
                         )
                     }
                 }
+
+                // GRUP 2: PREMIUM (HAPUS IKLAN)
+                val isPremium by BillingManager.isPremium.collectAsStateWithLifecycle()
+                val productDetails by BillingManager.productDetails.collectAsStateWithLifecycle()
+                val formattedPrice = remember(productDetails) {
+                    productDetails?.let { BillingManager.getFormattedPrice(it) }
+                }
+                SettingsSection(title = stringResource(R.string.settings_section_premium)) {
+                    SettingsGroup {
+                        if (isPremium) {
+                            SettingsValueListItem(
+                                title = stringResource(R.string.settings_premium_active_title),
+                                subtitle = stringResource(R.string.settings_premium_active_sub),
+                                value = stringResource(R.string.status_active),
+                                index = 0,
+                                count = 1,
+                                onClick = {}
+                            )
+                        } else {
+                            SettingsValueListItem(
+                                title = stringResource(R.string.settings_premium_title),
+                                subtitle = stringResource(R.string.settings_premium_sub),
+                                value = formattedPrice ?: stringResource(R.string.btn_buy),
+                                index = 0,
+                                count = 1,
+                                onClick = {
+                                    val activity = context.findSettingsActivity()
+                                    if (activity == null || BillingManager.launchPurchaseFlow(activity) == null) {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.billing_product_unavailable),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+
+                NativeAdSection(
+                    adUnitId = AdUnitIds.SETTINGS,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                )
 
                 // GRUP 3: TENTANG & LAINNYA
                 sections.forEach { (section, itemsInSection) ->
@@ -498,3 +550,12 @@ fun SettingsSwitchListItem(
         )
     }
 }
+
+private tailrec fun Context.findSettingsActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findSettingsActivity()
+    else -> null
+}
+ 
+
+

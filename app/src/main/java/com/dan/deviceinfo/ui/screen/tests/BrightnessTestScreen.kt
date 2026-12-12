@@ -38,7 +38,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 
 @Composable
@@ -80,12 +82,12 @@ fun BrightnessTestScreen(
 
     val bothDone = lowTested && highTested
     val steps = listOf(
-        Triple("Uji kecerahan rendah (≤ 25%)", "Geser slider ke kiri atau ketuk Redup", lowTested),
-        Triple("Uji kecerahan tinggi (≥ 80%)", "Geser slider ke kanan atau ketuk Maksimal", highTested)
+        Triple(stringResource(R.string.bright_step_low), stringResource(R.string.bright_step_low_desc), lowTested),
+        Triple(stringResource(R.string.bright_step_high), stringResource(R.string.bright_step_high_desc), highTested)
     )
 
     TestDetailScaffold(
-        title = "Kecerahan Layar",
+        title = stringResource(R.string.test_title_brightness),
         isPassEnabled = bothDone,
         onBack = onBack,
         onFail = onFail,
@@ -145,7 +147,7 @@ fun BrightnessTestScreen(
                 FilledTonalButton(
                     onClick = { applyBrightness(0.05f) },
                     shapes = ButtonDefaults.shapes()
-                ) { Text("Redup") }
+                ) { Text(stringResource(R.string.light_dim)) }
                 FilledTonalButton(
                     onClick = { applyBrightness(0.5f) },
                     shapes = ButtonDefaults.shapes()
@@ -153,7 +155,7 @@ fun BrightnessTestScreen(
                 FilledTonalButton(
                     onClick = { applyBrightness(1.0f) },
                     shapes = ButtonDefaults.shapes()
-                ) { Text("Maksimal") }
+                ) { Text(stringResource(R.string.bright_max)) }
             }
 
             Spacer(modifier = Modifier.height(20.dp))

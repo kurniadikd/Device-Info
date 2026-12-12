@@ -37,7 +37,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import java.util.Locale
 
@@ -111,19 +113,19 @@ fun ProximityTestScreen(
 
     val steps = listOf(
         Triple(
-            "Tutup bagian atas layar",
-            "Gunakan tangan Anda atau dekatkan ponsel ke telinga",
+            stringResource(R.string.prox_step_cover),
+            stringResource(R.string.prox_step_cover_desc),
             nearDetected
         ),
         Triple(
-            "Jauhkan tangan Anda",
-            "Status seharusnya kembali ke Jauh",
+            stringResource(R.string.prox_step_away),
+            stringResource(R.string.prox_step_away_desc),
             farAfterNearDetected
         )
     )
 
     TestDetailScaffold(
-        title = "Kedekatan Telinga",
+        title = stringResource(R.string.test_title_proximity),
         isPassEnabled = bothStepsDone,
         onBack = onBack,
         onFail = onFail,
@@ -160,9 +162,9 @@ fun ProximityTestScreen(
 
             Text(
                 text = when {
-                    proximitySensor == null -> "Tidak Tersedia"
-                    isNear -> "Dekat"
-                    else -> "Jauh"
+                    proximitySensor == null -> stringResource(R.string.test_result_unavailable)
+                    isNear -> stringResource(R.string.prox_near)
+                    else -> stringResource(R.string.prox_far)
                 },
                 style = MaterialTheme.typography.headlineLarge,
                 modifier = Modifier.padding(top = 16.dp)
@@ -174,7 +176,7 @@ fun ProximityTestScreen(
                 modifier = Modifier.padding(top = 8.dp)
             ) {
                 Text(
-                    text = String.format(Locale.US, "Pembacaan: %.1f cm", distanceCm),
+                    text = stringResource(R.string.prox_reading, distanceCm),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)

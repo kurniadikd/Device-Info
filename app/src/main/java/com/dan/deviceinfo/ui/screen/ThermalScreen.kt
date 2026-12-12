@@ -29,8 +29,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.annotation.StringRes
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ads.AdUnitIds
+import com.dan.deviceinfo.ui.components.nativeAdSection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -38,13 +43,16 @@ import java.io.File
 import java.util.Locale
 import kotlin.math.abs
 
-private enum class ThermalCategory(val title: String) {
-    CPU("CPU"),
-    GPU("GPU"),
-    MEMORY("Memori"),
-    BATTERY("Baterai"),
-    CAMERA("Kamera"),
-    OTHER("Lainnya")
+private enum class ThermalCategory(@StringRes val titleRes: Int?, val fallbackTitle: String = "") {
+    CPU(null, "CPU"),
+    GPU(null, "GPU"),
+    MEMORY(R.string.thermal_category_memory),
+    BATTERY(R.string.thermal_category_battery),
+    CAMERA(R.string.thermal_category_camera),
+    OTHER(R.string.thermal_category_other);
+
+    fun title(context: Context): String =
+        titleRes?.let { context.getString(it) } ?: fallbackTitle
 }
 
 private data class ThermalSensorItem(
@@ -57,7 +65,7 @@ private data class ThermalSensorItem(
 }
 
 private data class ThermalSnapshot(
-    val statusLabel: String = "Normal",
+    val statusLabel: String = "",
     val headroomLabel: String = "-",
     val primaryTemp: Double? = null,
     val totalSensors: Int = 0,
@@ -81,10 +89,10 @@ fun ThermalScreen(modifier: Modifier = Modifier) {
     )
 
     val summaryItems = listOf(
-        "Status Termal" to snapshot.statusLabel,
-        "Suhu Utama" to (snapshot.primaryTemp?.let { String.format(Locale.US, "%.1f °C", it) } ?: "-"),
+        context.getString(R.string.thermal_summary_status) to (snapshot.statusLabel.ifEmpty { context.getString(R.string.thermal_status_normal) }),
+        context.getString(R.string.thermal_summary_primary_temp) to (snapshot.primaryTemp?.let { String.format(Locale.US, "%.1f °C", it) } ?: "-"),
         "Thermal Headroom" to snapshot.headroomLabel,
-        "Total Sensor Terbaca" to "${snapshot.totalSensors} Sensor"
+        context.getString(R.string.thermal_summary_sensors) to context.getString(R.string.thermal_sensor_count, snapshot.totalSensors)
     )
 
     LazyColumn(
@@ -94,7 +102,7 @@ fun ThermalScreen(modifier: Modifier = Modifier) {
     ) {
         item(key = "header_summary") {
             Text(
-                text = "Status Termal",
+                text = stringResource(R.string.thermal_summary_status),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(
@@ -111,7 +119,8 @@ fun ThermalScreen(modifier: Modifier = Modifier) {
             key = { _, (label, _) -> "summary_$label" }
         ) { index, (label, value) ->
             SegmentedListItem(
-                onClick = { copyThermalValue(context, label, value) },
+                onClick = {},
+                onLongClick = { copyThermalValue(context, label, value) },
                 shapes = ListItemDefaults.segmentedShapes(index = index, count = summaryItems.size),
                 colors = itemColors,
                 trailingContent = {
@@ -129,12 +138,14 @@ fun ThermalScreen(modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(ListItemDefaults.SegmentedGap))
         }
 
+        nativeAdSection(adUnitId = AdUnitIds.THERMAL)
+
         ThermalCategory.entries.forEach { category ->
             val sensors = snapshot.groupedSensors[category].orEmpty()
             if (sensors.isNotEmpty()) {
                 item(key = "header_${category.name}") {
                     Text(
-                        text = "${category.title} (${sensors.size} Sensor)",
+                        text = context.getString(R.string.thermal_section_header, category.title(context), sensors.size),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(
@@ -151,7 +162,7 @@ fun ThermalScreen(modifier: Modifier = Modifier) {
                     key = { index, sensor -> "${category.name}_${index}_${sensor.name}" }
                 ) { index, sensor ->
                     SegmentedListItem(
-                        onClick = { copyThermalValue(context, sensor.name, sensor.formattedTemp) },
+                        onClick = {},
                         onLongClick = { copyThermalValue(context, sensor.name, sensor.formattedTemp) },
                         shapes = ListItemDefaults.segmentedShapes(index = index, count = sensors.size),
                         colors = itemColors,
@@ -177,24 +188,24 @@ fun ThermalScreen(modifier: Modifier = Modifier) {
 private fun copyThermalValue(context: Context, label: String, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(R.string.common_copied_toast, label), Toast.LENGTH_SHORT).show()
 }
 
 private fun readThermalSnapshot(context: Context): ThermalSnapshot {
     val powerManager = context.getSystemService(PowerManager::class.java)
     val statusLabel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && powerManager != null) {
         when (powerManager.currentThermalStatus) {
-            PowerManager.THERMAL_STATUS_NONE -> "Normal"
-            PowerManager.THERMAL_STATUS_LIGHT -> "Ringan"
-            PowerManager.THERMAL_STATUS_MODERATE -> "Sedang"
-            PowerManager.THERMAL_STATUS_SEVERE -> "Parah"
-            PowerManager.THERMAL_STATUS_CRITICAL -> "Kritis"
-            PowerManager.THERMAL_STATUS_EMERGENCY -> "Darurat"
-            PowerManager.THERMAL_STATUS_SHUTDOWN -> "Shutdown"
-            else -> "Normal"
+            PowerManager.THERMAL_STATUS_NONE -> context.getString(R.string.thermal_status_normal)
+            PowerManager.THERMAL_STATUS_LIGHT -> context.getString(R.string.thermal_status_light)
+            PowerManager.THERMAL_STATUS_MODERATE -> context.getString(R.string.thermal_status_moderate)
+            PowerManager.THERMAL_STATUS_SEVERE -> context.getString(R.string.thermal_status_severe)
+            PowerManager.THERMAL_STATUS_CRITICAL -> context.getString(R.string.thermal_status_critical)
+            PowerManager.THERMAL_STATUS_EMERGENCY -> context.getString(R.string.thermal_status_emergency)
+            PowerManager.THERMAL_STATUS_SHUTDOWN -> context.getString(R.string.thermal_status_shutdown)
+            else -> context.getString(R.string.thermal_status_normal)
         }
     } else {
-        "Normal"
+        context.getString(R.string.thermal_status_normal)
     }
 
     val headroomLabel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && powerManager != null) {

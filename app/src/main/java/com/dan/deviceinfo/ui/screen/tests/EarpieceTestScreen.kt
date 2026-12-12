@@ -34,7 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import kotlin.math.roundToInt
 
@@ -107,7 +109,7 @@ fun EarpieceTestScreen(
     }
 
     TestDetailScaffold(
-        title = "Speaker Telinga",
+        title = stringResource(R.string.test_title_earpiece),
         onBack = onBack,
         onFail = onFail,
         onPass = onPass
@@ -159,7 +161,7 @@ fun EarpieceTestScreen(
                 }
 
                 Text(
-                    text = "Volume panggilan",
+                    text = stringResource(R.string.earpiece_volume),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -179,7 +181,7 @@ fun EarpieceTestScreen(
                 modifier = Modifier.padding(top = 16.dp)
             ) {
                 Text(
-                    text = "Memutar melalui Speaker Telinga",
+                    text = stringResource(R.string.earpiece_playing),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)

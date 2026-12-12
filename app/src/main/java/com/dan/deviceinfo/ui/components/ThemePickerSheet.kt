@@ -5,6 +5,9 @@
 
 package com.dan.deviceinfo.ui.components
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
@@ -53,6 +56,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -78,7 +82,10 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ads.AdManager
+import com.dan.deviceinfo.billing.BillingManager
 import com.dan.deviceinfo.ui.theme.AppColorTheme
 import com.dan.deviceinfo.ui.theme.M3ColorStyle
 import com.dan.deviceinfo.ui.theme.ThemeMode
@@ -133,6 +140,7 @@ fun ThemePickerSheet(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val activity = remember(context) { context.findOwnerActivity() }
     val isDark = isSystemInDarkTheme()
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -188,6 +196,43 @@ fun ThemePickerSheet(
         else AppColorTheme(currentSelectedColor, effectiveStyle)
     }
 
+    var showRewardConfirmDialog by remember { mutableStateOf(false) }
+    var isSheetDisposed by remember { mutableStateOf(false) }
+
+    fun applyThemeAndClose() {
+        if (isDismissing || isSheetDisposed) return
+        isDismissing = true
+        coroutineScope.launch {
+            sheetState.hide()
+        }.invokeOnCompletion {
+            if (!sheetState.isVisible) {
+                isSheetVisible = false
+                latestOnApplyTheme(currentDraftTheme)
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.theme_toast_applied),
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                isDismissing = false
+            }
+        }
+    }
+
+    val isPremium by BillingManager.isPremium.collectAsStateWithLifecycle()
+
+    LaunchedEffect(isPremium) {
+        if (!isPremium) {
+            AdManager.preloadRewarded(context)
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            isSheetDisposed = true
+        }
+    }
+
     LaunchedEffect(currentDraftTheme) {
         onPreviewTheme(currentDraftTheme)
     }
@@ -227,6 +272,74 @@ fun ThemePickerSheet(
                 isDefaultColor = false
                 isCustomHueSelected = true
                 showCircularPickerModal = false
+            }
+        )
+    }
+
+    if (showRewardConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showRewardConfirmDialog = false
+                latestOnDismiss()
+            },
+            icon = {
+                MaterialSymbol.Outlined.Rounded(
+                    icon = "palette",
+                    size = 24.dp
+                )
+            },
+            title = {
+                Text(
+                    text = stringResource(R.string.theme_reward_dialog_title),
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(stringResource(R.string.theme_reward_dialog_msg))
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showRewardConfirmDialog = false
+                        val hostActivity = activity
+                        if (hostActivity == null) {
+                            latestOnDismiss()
+                            return@Button
+                        }
+                        var earned = false
+                        AdManager.showRewarded(
+                            activity = hostActivity,
+                            onRewarded = {
+                                earned = true
+                                latestOnApplyTheme(currentDraftTheme)
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.theme_toast_applied),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            },
+                            onFailedOrDismissed = {
+                                if (isSheetDisposed) return@showRewarded
+                                if (!earned) {
+                                    latestOnDismiss()
+                                }
+                            }
+                        )
+                    },
+                    shapes = ButtonDefaults.shapes()
+                ) {
+                    MaterialSymbol.Outlined.Rounded(icon = "play_circle", size = ButtonDefaults.IconSize)
+                    Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.btn_watch_ad))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showRewardConfirmDialog = false
+                    latestOnDismiss()
+                }) {
+                    Text(stringResource(R.string.btn_cancel))
+                }
             }
         )
     }
@@ -440,6 +553,8 @@ fun ThemePickerSheet(
 
                 Spacer(modifier = Modifier.height(28.dp))
 
+                val requiresRewardAd = !isPremium && !isDefaultColor && currentDraftTheme != currentTheme
+
                 // Tombol Terapkan
                 Button(
                     onClick = {
@@ -451,17 +566,25 @@ fun ThemePickerSheet(
                         }.invokeOnCompletion {
                             if (!sheetState.isVisible) {
                                 isSheetVisible = false
-                                latestOnApplyTheme(currentDraftTheme)
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.theme_toast_applied),
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                if (!requiresRewardAd) {
+                                    latestOnApplyTheme(currentDraftTheme)
+                                    if (isPremium || currentDraftTheme != currentTheme) {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.theme_toast_applied),
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                } else {
+                                    AdManager.preloadRewarded(context)
+                                    showRewardConfirmDialog = true
+                                }
                             } else {
                                 isDismissing = false
                             }
                         }
                     },
+                    enabled = !isDismissing,
                     shapes = ButtonDefaults.shapes(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = animatedPrimary,
@@ -682,4 +805,10 @@ fun ThemeModePickerSheet(
             }
         }
     }
+}
+
+private tailrec fun Context.findOwnerActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findOwnerActivity()
+    else -> null
 }

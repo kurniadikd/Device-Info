@@ -43,6 +43,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ads.AdUnitIds
+import com.dan.deviceinfo.ui.components.nativeAdSection
 import com.dan.deviceinfo.ui.navigation.DeviceInfoTab
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -99,18 +103,18 @@ fun DashboardScreen(
 
     val systemItems = listOf(
         DashboardItem(
-            title = "RAM",
+            title = stringResource(R.string.dashboard_item_ram),
             supporting = liveInfo.ramSupporting,
             trailing = liveInfo.ramPercent
         ),
         DashboardItem(
-            title = "Penyimpanan Internal",
+            title = stringResource(R.string.dashboard_item_storage),
             supporting = liveInfo.storageSupporting,
             trailing = liveInfo.storagePercent,
             onClick = { onNavigateToTab(DeviceInfoTab.MEMORY) }
         ),
         DashboardItem(
-            title = "Baterai",
+            title = stringResource(R.string.dashboard_item_battery),
             supporting = liveInfo.batterySupporting,
             trailing = liveInfo.batteryPercent,
             onClick = { onNavigateToTab(DeviceInfoTab.BATTERY) }
@@ -119,29 +123,29 @@ fun DashboardScreen(
 
     val cpuItems = (0 until staticInfo.coreCount).map { core ->
         DashboardItem(
-            title = "Core $core",
+            title = context.getString(R.string.dashboard_item_core, core),
             trailing = liveInfo.coreFrequencies.getOrElse(core) { "-" }
         )
     }
 
     val overviewItems = listOf(
         DashboardItem(
-            title = "Tes",
-            supporting = "Ketuk untuk menjalankan diagnostik hardware",
+            title = stringResource(R.string.dashboard_item_test),
+            supporting = stringResource(R.string.dashboard_item_test_desc),
             onClick = { onNavigateToTab(DeviceInfoTab.TESTS) }
         ),
         DashboardItem(
-            title = "Tampilan",
+            title = stringResource(R.string.dashboard_item_display),
             supporting = staticInfo.displaySummary,
             onClick = { onNavigateToTab(DeviceInfoTab.DISPLAY) }
         ),
         DashboardItem(
-            title = "Sensor",
+            title = stringResource(R.string.dashboard_item_sensor),
             trailing = staticInfo.sensorCount.toString(),
             onClick = { onNavigateToTab(DeviceInfoTab.SENSORS) }
         ),
         DashboardItem(
-            title = "Semua Aplikasi",
+            title = stringResource(R.string.dashboard_item_all_apps),
             trailing = staticInfo.appCount.toString(),
             onClick = { onNavigateToTab(DeviceInfoTab.APPS) }
         )
@@ -152,9 +156,10 @@ fun DashboardScreen(
         contentPadding = ListItemDefaults.ContentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
-        segmentedSection(context = context, title = "Ringkasan Sistem", items = systemItems)
-        segmentedSection(context = context, title = "Status CPU", items = cpuItems)
-        segmentedSection(context = context, title = "Perangkat & Diagnostik", items = overviewItems, addBottomSpacer = false)
+        segmentedSection(context = context, title = context.getString(R.string.dashboard_section_system), items = systemItems)
+        nativeAdSection(adUnitId = AdUnitIds.DASHBOARD)
+        segmentedSection(context = context, title = context.getString(R.string.dashboard_section_cpu), items = cpuItems)
+        segmentedSection(context = context, title = context.getString(R.string.dashboard_section_overview), items = overviewItems, addBottomSpacer = false)
     }
 }
 
@@ -183,9 +188,7 @@ private fun LazyListScope.segmentedSection(
         key = { index, item -> "${title}_${index}_${item.title}" }
     ) { index, item ->
         SegmentedListItem(
-            onClick = {
-                item.onClick?.invoke() ?: copyDashboardValue(context, item.title, item.copyableText)
-            },
+            onClick = item.onClick ?: {},
             onLongClick = { copyDashboardValue(context, item.title, item.copyableText) },
             shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
             colors = ListItemDefaults.colors(
@@ -215,7 +218,7 @@ private fun LazyListScope.segmentedSection(
 private fun copyDashboardValue(context: Context, label: String, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(R.string.common_copied_toast, label), Toast.LENGTH_SHORT).show()
 }
 
 private fun readDashboardStaticInfo(context: Context): DashboardStaticInfo {
@@ -275,17 +278,23 @@ private fun readDashboardLiveInfo(context: Context, coreCount: Int): DashboardLi
     val availRam = memInfo.availMem
     val usedRam = (totalRam - availRam).coerceAtLeast(0L)
     val ramPct = if (totalRam > 0L) ((usedRam * 100.0) / totalRam).roundToInt() else 0
-    val ramSupporting = "Digunakan: ${Formatter.formatFileSize(context, usedRam)} • " +
-        "Kosong: ${Formatter.formatFileSize(context, availRam)} • " +
-        "Total: ${Formatter.formatFileSize(context, totalRam)}"
+    val ramSupporting = context.getString(
+        R.string.dashboard_ram_supporting,
+        Formatter.formatFileSize(context, usedRam),
+        Formatter.formatFileSize(context, availRam),
+        Formatter.formatFileSize(context, totalRam)
+    )
 
     val statFs = StatFs(Environment.getDataDirectory().path)
     val totalStorage = statFs.totalBytes
     val availStorage = statFs.availableBytes
     val usedStorage = (totalStorage - availStorage).coerceAtLeast(0L)
     val storagePct = if (totalStorage > 0L) ((usedStorage * 100.0) / totalStorage).roundToInt() else 0
-    val storageSupporting = "Kosong: ${Formatter.formatFileSize(context, availStorage)} • " +
-        "Total: ${Formatter.formatFileSize(context, totalStorage)}"
+    val storageSupporting = context.getString(
+        R.string.dashboard_storage_supporting,
+        Formatter.formatFileSize(context, availStorage),
+        Formatter.formatFileSize(context, totalStorage)
+    )
 
     val batteryIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
     val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
@@ -293,14 +302,19 @@ private fun readDashboardLiveInfo(context: Context, coreCount: Int): DashboardLi
     val batteryPct = if (level >= 0 && scale > 0) ((level * 100f) / scale).roundToInt() else 0
     val voltageMv = batteryIntent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
     val tempC = (batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10.0
-    val batterySupporting = String.format(Locale.US, "Tegangan: %d mV • Suhu: %.1f °C", voltageMv, tempC)
+    val batterySupporting = context.getString(
+        R.string.dashboard_battery_supporting,
+        voltageMv,
+        tempC
+    )
 
     val coreFreqs = (0 until coreCount).map { core ->
         val freqKhz = runCatching {
             val file = File("/sys/devices/system/cpu/cpu$core/cpufreq/scaling_cur_freq")
             if (file.canRead()) file.readText().trim().toLongOrNull() else null
         }.getOrNull()
-        if (freqKhz != null) "${freqKhz / 1000} MHz" else "Idle"
+        if (freqKhz != null) context.getString(R.string.dashboard_core_freq, freqKhz / 1000)
+        else context.getString(R.string.dashboard_idle)
     }
 
     return DashboardLiveInfo(

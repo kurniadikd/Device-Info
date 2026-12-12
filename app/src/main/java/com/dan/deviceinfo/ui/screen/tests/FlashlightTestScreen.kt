@@ -26,8 +26,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 
 @Composable
@@ -72,7 +74,7 @@ fun FlashlightTestScreen(
     }
 
     TestDetailScaffold(
-        title = "Senter",
+        title = stringResource(R.string.test_title_flashlight),
         promptText = if (flashCameraId != null) {
             "Apakah senternya berfungsi?"
         } else {
@@ -118,16 +120,16 @@ fun FlashlightTestScreen(
 
             Text(
                 text = when {
-                    flashCameraId == null -> "Flash tidak tersedia"
-                    isTorchOn -> "Senter menyala"
-                    else -> "Senter mati"
+                    flashCameraId == null -> stringResource(R.string.flash_unavailable)
+                    isTorchOn -> stringResource(R.string.flash_on)
+                    else -> stringResource(R.string.flash_off)
                 },
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(top = 24.dp)
             )
 
             Text(
-                text = "Ketuk ikon untuk mematikan lalu menyalakannya kembali",
+                text = stringResource(R.string.flash_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

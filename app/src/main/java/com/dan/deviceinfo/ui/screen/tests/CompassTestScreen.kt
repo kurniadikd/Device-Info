@@ -2,6 +2,7 @@
 
 package com.dan.deviceinfo.ui.screen.tests
 
+import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -39,7 +40,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -131,19 +134,19 @@ fun CompassTestScreen(
 
     val steps = listOf(
         Triple(
-            "Sensor magnetometer aktif",
-            if (hasReading) String.format(Locale.US, "Medan magnet: %.1f µT", magneticFieldUt) else "Menunggu pembacaan...",
+            stringResource(R.string.compass_step_sensor),
+            if (hasReading) stringResource(R.string.compass_magnet_field, magneticFieldUt) else stringResource(R.string.compass_waiting),
             hasReading
         ),
         Triple(
-            "Putar perangkat minimal 25°",
-            if (rotatedDetected) "Perubahan arah terdeteksi" else "Putar ponsel secara mendatar",
+            stringResource(R.string.compass_step_rotate),
+            if (rotatedDetected) stringResource(R.string.compass_rotated) else stringResource(R.string.compass_flat),
             rotatedDetected
         )
     )
 
     TestDetailScaffold(
-        title = "Kompas",
+        title = stringResource(R.string.test_title_compass),
         isPassEnabled = hasReading && rotatedDetected,
         onBack = onBack,
         onFail = onFail,
@@ -193,7 +196,7 @@ fun CompassTestScreen(
             }
 
             Text(
-                text = "$displayDegrees° ${cardinalLabel(displayDegrees)}",
+                text = "$displayDegrees° ${cardinalLabel(context, displayDegrees)}",
                 style = MaterialTheme.typography.headlineLarge,
                 modifier = Modifier.padding(top = 16.dp)
             )
@@ -204,7 +207,7 @@ fun CompassTestScreen(
                 modifier = Modifier.padding(top = 8.dp)
             ) {
                 Text(
-                    text = String.format(Locale.US, "Medan magnet: %.1f µT", magneticFieldUt),
+                    text = stringResource(R.string.compass_magnet_field, magneticFieldUt),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
@@ -247,13 +250,13 @@ fun CompassTestScreen(
     }
 }
 
-private fun cardinalLabel(deg: Int): String = when (deg) {
-    in 23..67 -> "Timur Laut"
-    in 68..112 -> "Timur"
-    in 113..157 -> "Tenggara"
-    in 158..202 -> "Selatan"
-    in 203..247 -> "Barat Daya"
-    in 248..292 -> "Barat"
-    in 293..337 -> "Barat Laut"
-    else -> "Utara"
+private fun cardinalLabel(context: Context, deg: Int): String = when (deg) {
+    in 23..67 -> context.getString(R.string.compass_northeast)
+    in 68..112 -> context.getString(R.string.compass_east)
+    in 113..157 -> context.getString(R.string.compass_southeast)
+    in 158..202 -> context.getString(R.string.compass_south)
+    in 203..247 -> context.getString(R.string.compass_southwest)
+    in 248..292 -> context.getString(R.string.compass_west)
+    in 293..337 -> context.getString(R.string.compass_northwest)
+    else -> context.getString(R.string.compass_north)
 }

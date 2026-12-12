@@ -33,6 +33,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.dan.deviceinfo.R
+import com.dan.deviceinfo.ads.AdUnitIds
+import com.dan.deviceinfo.ui.components.nativeAdSection
 import kotlinx.coroutines.delay
 import java.io.File
 import java.util.Locale
@@ -70,10 +74,11 @@ fun MemoryScreen(modifier: Modifier = Modifier) {
         contentPadding = ListItemDefaults.ContentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
     ) {
-        memorySpecSection(context = context, title = "Memori (RAM)", items = state.ramItems)
-        memorySpecSection(context = context, title = "Penyimpanan Internal", items = state.internalItems)
+        memorySpecSection(context = context, title = context.getString(R.string.memory_section_ram), items = state.ramItems)
+        nativeAdSection(adUnitId = AdUnitIds.MEMORY)
+        memorySpecSection(context = context, title = context.getString(R.string.memory_section_internal), items = state.internalItems)
         memorySpecSection(context = context, title = "Swap / Zram", items = state.swapItems)
-        memorySpecSection(context = context, title = "Penyimpanan Eksternal", items = state.externalItems, addBottomSpacer = false)
+        memorySpecSection(context = context, title = context.getString(R.string.memory_section_external), items = state.externalItems, addBottomSpacer = false)
     }
 }
 
@@ -102,7 +107,7 @@ private fun LazyListScope.memorySpecSection(
         key = { index, item -> "${title}_${index}_${item.label}" }
     ) { index, item ->
         SegmentedListItem(
-            onClick = { item.onClick?.invoke() ?: copyMemoryValue(context, item.label, item.value) },
+            onClick = item.onClick ?: {},
             onLongClick = { copyMemoryValue(context, item.label, item.value) },
             shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
             colors = ListItemDefaults.colors(
@@ -123,7 +128,7 @@ private fun LazyListScope.memorySpecSection(
 private fun copyMemoryValue(context: Context, label: String, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(R.string.common_copied_toast, label), Toast.LENGTH_SHORT).show()
 }
 
 private fun readMemoryInfo(context: Context): MemoryInfoState {
@@ -139,12 +144,12 @@ private fun readMemoryInfo(context: Context): MemoryInfoState {
     val cachedRam = (procMem["Cached"] ?: 0L) * 1024L
 
     val ramItems = listOf(
-        MemorySpecItem("Penggunaan RAM", ramPercent),
-        MemorySpecItem("Total RAM", Formatter.formatFileSize(context, totalRam)),
-        MemorySpecItem("Digunakan", Formatter.formatFileSize(context, usedRam)),
-        MemorySpecItem("Cache", if (cachedRam > 0L) Formatter.formatFileSize(context, cachedRam) else "-"),
-        MemorySpecItem("Kosong", Formatter.formatFileSize(context, availRam)),
-        MemorySpecItem("Status Low Memory", if (memInfo.lowMemory) "Rendah" else "Normal")
+        MemorySpecItem(context.getString(R.string.memory_item_ram_usage), ramPercent),
+        MemorySpecItem(context.getString(R.string.memory_item_total_ram), Formatter.formatFileSize(context, totalRam)),
+        MemorySpecItem(context.getString(R.string.memory_item_used), Formatter.formatFileSize(context, usedRam)),
+        MemorySpecItem(context.getString(R.string.memory_item_cache), if (cachedRam > 0L) Formatter.formatFileSize(context, cachedRam) else "-"),
+        MemorySpecItem(context.getString(R.string.memory_item_free), Formatter.formatFileSize(context, availRam)),
+        MemorySpecItem(context.getString(R.string.memory_item_low_memory), if (memInfo.lowMemory) context.getString(R.string.battery_level_low) else context.getString(R.string.battery_level_normal))
     )
 
     val dataDir = Environment.getDataDirectory()
@@ -154,13 +159,13 @@ private fun readMemoryInfo(context: Context): MemoryInfoState {
     val internalUsed = (internalTotal - internalAvail).coerceAtLeast(0L)
 
     val internalItems = listOf(
-        MemorySpecItem("Penggunaan Internal", formatPercent(internalUsed, internalTotal)),
-        MemorySpecItem("Total (/data)", Formatter.formatFileSize(context, internalTotal)),
-        MemorySpecItem("Digunakan", Formatter.formatFileSize(context, internalUsed)),
-        MemorySpecItem("Kosong", Formatter.formatFileSize(context, internalAvail)),
+        MemorySpecItem(context.getString(R.string.memory_item_internal_usage), formatPercent(internalUsed, internalTotal)),
+        MemorySpecItem(context.getString(R.string.memory_item_total_data), Formatter.formatFileSize(context, internalTotal)),
+        MemorySpecItem(context.getString(R.string.memory_item_used), Formatter.formatFileSize(context, internalUsed)),
+        MemorySpecItem(context.getString(R.string.memory_item_free), Formatter.formatFileSize(context, internalAvail)),
         MemorySpecItem(
-            label = "Kelola Ruang Penyimpanan",
-            value = "Ketuk untuk membuka pengaturan penyimpanan sistem",
+            label = context.getString(R.string.memory_item_manage_storage),
+            value = context.getString(R.string.memory_item_manage_storage_desc),
             onClick = {
                 runCatching {
                     context.startActivity(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS))
@@ -175,13 +180,13 @@ private fun readMemoryInfo(context: Context): MemoryInfoState {
 
     val swapItems = if (swapTotal > 0L) {
         listOf(
-            MemorySpecItem("Penggunaan Swap / Zram", formatPercent(swapUsed, swapTotal)),
-            MemorySpecItem("Total Swap / Zram", Formatter.formatFileSize(context, swapTotal)),
-            MemorySpecItem("Digunakan", Formatter.formatFileSize(context, swapUsed)),
-            MemorySpecItem("Kosong", Formatter.formatFileSize(context, swapFree))
+            MemorySpecItem(context.getString(R.string.memory_item_swap_usage), formatPercent(swapUsed, swapTotal)),
+            MemorySpecItem(context.getString(R.string.memory_item_swap_total), Formatter.formatFileSize(context, swapTotal)),
+            MemorySpecItem(context.getString(R.string.memory_item_used), Formatter.formatFileSize(context, swapUsed)),
+            MemorySpecItem(context.getString(R.string.memory_item_free), Formatter.formatFileSize(context, swapFree))
         )
     } else {
-        listOf(MemorySpecItem("Status Swap / Zram", "Tidak Aktif"))
+        listOf(MemorySpecItem(context.getString(R.string.memory_item_swap_status), context.getString(R.string.memory_value_swap_inactive)))
     }
 
     val removableDir = context.getExternalFilesDirs(null)
@@ -197,16 +202,16 @@ private fun readMemoryInfo(context: Context): MemoryInfoState {
             val extAvail = extStat.availableBytes
             val extUsed = (extTotal - extAvail).coerceAtLeast(0L)
             listOf(
-                MemorySpecItem("Penggunaan Eksternal", formatPercent(extUsed, extTotal)),
-                MemorySpecItem("Total SD Card", Formatter.formatFileSize(context, extTotal)),
-                MemorySpecItem("Digunakan", Formatter.formatFileSize(context, extUsed)),
-                MemorySpecItem("Kosong", Formatter.formatFileSize(context, extAvail))
+                MemorySpecItem(context.getString(R.string.memory_item_external_usage), formatPercent(extUsed, extTotal)),
+                MemorySpecItem(context.getString(R.string.memory_item_total_sd), Formatter.formatFileSize(context, extTotal)),
+                MemorySpecItem(context.getString(R.string.memory_item_used), Formatter.formatFileSize(context, extUsed)),
+                MemorySpecItem(context.getString(R.string.memory_item_free), Formatter.formatFileSize(context, extAvail))
             )
         } else {
-            listOf(MemorySpecItem("Status SD Card", "Tidak Dapat Dibaca"))
+            listOf(MemorySpecItem(context.getString(R.string.memory_item_sd_status), context.getString(R.string.memory_value_sd_unreadable)))
         }
     } else {
-        listOf(MemorySpecItem("Status SD Card", "Tidak Terpasang"))
+        listOf(MemorySpecItem(context.getString(R.string.memory_item_sd_status), context.getString(R.string.memory_value_sd_not_present)))
     }
 
     return MemoryInfoState(

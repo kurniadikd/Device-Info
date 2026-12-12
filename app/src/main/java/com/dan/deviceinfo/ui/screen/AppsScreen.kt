@@ -46,19 +46,22 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import androidx.core.graphics.drawable.toBitmap
+import com.dan.deviceinfo.ads.AdUnitIds
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import com.dan.deviceinfo.ui.components.AppDetailBottomSheet
+import com.dan.deviceinfo.ui.components.nativeAdSection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private enum class AppFilter(val label: String) {
-    USER("Pengguna"),
-    SYSTEM("Sistem"),
-    ALL("Semua")
+private enum class AppFilter(@androidx.annotation.StringRes val labelRes: Int) {
+    USER(R.string.apps_filter_user),
+    SYSTEM(R.string.apps_filter_system),
+    ALL(R.string.apps_filter_all)
 }
 
 // Dibuat public agar dapat diakses oleh AppDetailBottomSheet
@@ -70,8 +73,10 @@ data class InstalledAppEntry(
     val targetSdk: Int,
     val isSystemApp: Boolean
 ) {
-    val fullCopyText: String
-        get() = "$name\nPackage: $packageName\nVersi: $version\nUkuran: $sizeText\nTarget SDK: $targetSdk"
+    val fullCopyText: (Context) -> String
+        get() = { context ->
+            context.getString(R.string.app_copy_format, name, packageName, version, sizeText, targetSdk)
+        }
 }
 
 @Composable
@@ -121,7 +126,7 @@ fun AppsScreen(modifier: Modifier = Modifier) {
                             .weight(1f)
                             .semantics { role = Role.RadioButton }
                     ) {
-                        Text(filter.label, maxLines = 1)
+                        Text(context.getString(filter.labelRes), maxLines = 1)
                     }
                 }
             }
@@ -143,9 +148,11 @@ fun AppsScreen(modifier: Modifier = Modifier) {
                     contentPadding = ListItemDefaults.ContentPadding,
                     verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
                 ) {
+                    nativeAdSection(adUnitId = AdUnitIds.APPS)
+
                     item(key = "header_count") {
                         Text(
-                            text = "${selectedFilter.label} (${filteredApps.size})",
+                            text = context.getString(R.string.apps_header_count, context.getString(selectedFilter.labelRes), filteredApps.size),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(
@@ -174,7 +181,7 @@ fun AppsScreen(modifier: Modifier = Modifier) {
 
                         SegmentedListItem(
                             onClick = { selectedApp = app },
-                            onLongClick = { copyAppValue(context, app.name, app.fullCopyText) },
+                            onLongClick = { copyAppValue(context, app.name, app.fullCopyText(context)) },
                             shapes = ListItemDefaults.segmentedShapes(
                                 index = index,
                                 count = filteredApps.size
@@ -193,7 +200,7 @@ fun AppsScreen(modifier: Modifier = Modifier) {
                                 }
                             },
                             supportingContent = {
-                                Text("${app.packageName}\nVersi: ${app.version} • API ${app.targetSdk}")
+                                Text(context.getString(R.string.apps_version_api, app.packageName, app.version, app.targetSdk))
                             },
                             trailingContent = {
                                 Text(
@@ -222,7 +229,7 @@ fun AppsScreen(modifier: Modifier = Modifier) {
 private fun copyAppValue(context: Context, label: String, text: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "$label disalin", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(R.string.common_copied_toast, label), Toast.LENGTH_SHORT).show()
 }
 
 private fun readInstalledApps(context: Context): List<InstalledAppEntry> {

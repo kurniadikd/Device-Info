@@ -4,6 +4,7 @@
 package com.dan.deviceinfo.ui.screen.tests
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Network
@@ -39,8 +40,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 
 @Composable
@@ -96,20 +99,20 @@ fun CellularTestScreen(
         hasPhonePermission &&
         ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
     ) {
-        formatCellNetworkType(telephonyManager?.dataNetworkType ?: TelephonyManager.NETWORK_TYPE_UNKNOWN)
+        formatCellNetworkType(context, telephonyManager?.dataNetworkType ?: TelephonyManager.NETWORK_TYPE_UNKNOWN)
     } else {
-        "Butuh izin telepon"
+        context.getString(R.string.cell_need_permission)
     }
 
     val items = listOf(
-        "Status SIM" to formatCellSimState(simState),
-        "Operator Jaringan" to operatorName,
-        "Data Seluler" to if (isCellularConnected) "Terhubung" else "Tidak aktif",
-        "Tipe Jaringan" to networkTypeLabel
+        context.getString(R.string.cell_sim_label) to formatCellSimState(context, simState),
+        context.getString(R.string.cell_operator_label) to operatorName,
+        context.getString(R.string.cell_data_label) to if (isCellularConnected) context.getString(R.string.cell_data_connected) else context.getString(R.string.cell_data_inactive),
+        context.getString(R.string.cell_type_label) to networkTypeLabel
     )
 
     TestDetailScaffold(
-        title = "SIM & Seluler",
+        title = stringResource(R.string.test_title_cellular),
         isPassEnabled = simReady,
         onBack = onBack,
         onFail = onFail,
@@ -145,7 +148,7 @@ fun CellularTestScreen(
             }
 
             Text(
-                text = formatCellSimState(simState),
+                text = formatCellSimState(context, simState),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(top = 14.dp)
             )
@@ -184,22 +187,22 @@ fun CellularTestScreen(
                     onClick = { permissionLauncher.launch(Manifest.permission.READ_PHONE_STATE) },
                     shapes = ButtonDefaults.shapes()
                 ) {
-                    Text("Tampilkan Tipe Jaringan (5G/4G)")
+                    Text(stringResource(R.string.cell_show_type))
                 }
             }
         }
     }
 }
 
-private fun formatCellSimState(state: Int): String = when (state) {
-    TelephonyManager.SIM_STATE_READY -> "Kartu SIM Siap"
-    TelephonyManager.SIM_STATE_ABSENT -> "SIM Tidak Terpasang"
-    TelephonyManager.SIM_STATE_PIN_REQUIRED -> "SIM Terkunci PIN"
-    TelephonyManager.SIM_STATE_PUK_REQUIRED -> "SIM Terkunci PUK"
-    else -> "Status Tidak Diketahui"
+private fun formatCellSimState(context: Context, state: Int): String = when (state) {
+    TelephonyManager.SIM_STATE_READY -> context.getString(R.string.cell_sim_ready)
+    TelephonyManager.SIM_STATE_ABSENT -> context.getString(R.string.cell_sim_absent)
+    TelephonyManager.SIM_STATE_PIN_REQUIRED -> context.getString(R.string.cell_sim_pin)
+    TelephonyManager.SIM_STATE_PUK_REQUIRED -> context.getString(R.string.cell_sim_puk)
+    else -> context.getString(R.string.cell_unknown)
 }
 
-private fun formatCellNetworkType(type: Int): String = when (type) {
+private fun formatCellNetworkType(context: Context, type: Int): String = when (type) {
     TelephonyManager.NETWORK_TYPE_NR -> "5G (NR)"
     TelephonyManager.NETWORK_TYPE_LTE -> "4G LTE"
     TelephonyManager.NETWORK_TYPE_HSPAP,
@@ -209,5 +212,5 @@ private fun formatCellNetworkType(type: Int): String = when (type) {
     TelephonyManager.NETWORK_TYPE_UMTS -> "3G"
     TelephonyManager.NETWORK_TYPE_EDGE,
     TelephonyManager.NETWORK_TYPE_GPRS -> "2G"
-    else -> "Tidak Diketahui"
+    else -> context.getString(R.string.cell_network_unknown)
 }

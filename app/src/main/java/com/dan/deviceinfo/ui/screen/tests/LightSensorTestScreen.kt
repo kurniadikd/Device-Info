@@ -33,7 +33,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import java.util.Locale
 import kotlin.math.max
@@ -87,29 +89,29 @@ fun LightSensorTestScreen(
     val bothDone = darkDetected && brightDetected
 
     val conditionLabel = when {
-        lightSensor == null -> "Tidak Tersedia"
-        currentLux < 15f -> "Gelap"
-        currentLux < 100f -> "Redup"
-        currentLux < 500f -> "Terang"
-        else -> "Sangat Terang"
+        lightSensor == null -> stringResource(R.string.test_result_unavailable)
+        currentLux < 15f -> stringResource(R.string.light_dark)
+        currentLux < 100f -> stringResource(R.string.light_dim)
+        currentLux < 500f -> stringResource(R.string.light_bright)
+        else -> stringResource(R.string.light_very_bright)
     }
 
     val steps = listOf(
         Triple(
-            "Tutup sensor",
-            "Letakkan jari Anda di bagian atas layar",
+            stringResource(R.string.light_step_cover),
+            stringResource(R.string.light_step_cover_desc),
             darkDetected
         ),
         Triple(
-            "Buka sensor atau arahkan ke sumber cahaya",
-            "Gunakan lampu, jendela, atau senter dari ponsel lain",
+            stringResource(R.string.light_step_open),
+            stringResource(R.string.light_step_open_desc),
             brightDetected
         )
     )
 
     TestDetailScaffold(
-        title = "Sensor Cahaya",
-        promptText = "Apakah sensor bereaksi terhadap gelap dan terang?",
+        title = stringResource(R.string.test_title_light),
+        promptText = stringResource(R.string.light_prompt),
         isPassEnabled = bothDone,
         onBack = onBack,
         onFail = onFail,
@@ -157,12 +159,7 @@ fun LightSensorTestScreen(
 
             if (hasReading) {
                 Text(
-                    text = String.format(
-                        Locale.US,
-                        "Terendah %.1f lx • Tertinggi %.1f lx",
-                        minLux,
-                        maxLux
-                    ),
+                    text = stringResource(R.string.light_minmax, minLux, maxLux),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp)

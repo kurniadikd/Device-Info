@@ -43,11 +43,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
@@ -185,17 +187,17 @@ fun MicrophoneTestScreen(
     }
 
     val statusLabel = when {
-        !hasPermission -> "Izin mikrofon diperlukan"
-        currentDb >= 40 -> "Suara Terdeteksi"
-        currentDb >= 15 -> "Suara Pelan"
-        else -> "Hening"
+        !hasPermission -> stringResource(R.string.mic_permission_needed)
+        currentDb >= 40 -> stringResource(R.string.mic_sound_detected)
+        currentDb >= 15 -> stringResource(R.string.mic_sound_soft)
+        else -> stringResource(R.string.mic_silent)
     }
 
     val waveColor = MaterialTheme.colorScheme.primary
     val idleWaveColor = MaterialTheme.colorScheme.outlineVariant
 
     TestDetailScaffold(
-        title = "Mikrofon",
+        title = stringResource(R.string.test_title_microphone),
         isPassEnabled = hasPermission && peakDb >= 20,
         onBack = onBack,
         onFail = onFail,
@@ -280,7 +282,7 @@ fun MicrophoneTestScreen(
                         onClick = { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) },
                         shapes = ButtonDefaults.shapes()
                     ) {
-                        Text("Minta Izin Mikrofon")
+                        Text(stringResource(R.string.mic_grant_button))
                     }
 
                     FilledTonalButton(
@@ -292,7 +294,7 @@ fun MicrophoneTestScreen(
                         },
                         shapes = ButtonDefaults.shapes()
                     ) {
-                        Text("Buka Pengaturan Aplikasi")
+                        Text(stringResource(R.string.mic_open_settings))
                     }
                 }
             }

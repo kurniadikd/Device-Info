@@ -35,7 +35,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.dan.deviceinfo.R
 import dev.vicart.compose.material.symbols.MaterialSymbol
 import java.util.Locale
 import kotlin.math.abs
@@ -87,13 +89,13 @@ fun GyroscopeTestScreen(
     val allDone = pitchDone && rollDone && yawDone
 
     val steps = listOf(
-        Triple("Miringkan ke depan/belakang (Sumbu X)", String.format(Locale.US, "%.2f rad/s", x), pitchDone),
-        Triple("Miringkan ke kiri/kanan (Sumbu Y)", String.format(Locale.US, "%.2f rad/s", y), rollDone),
-        Triple("Putar searah/lawan jarum jam (Sumbu Z)", String.format(Locale.US, "%.2f rad/s", z), yawDone)
+        Triple(stringResource(R.string.gyro_step_x), String.format(Locale.US, "%.2f rad/s", x), pitchDone),
+        Triple(stringResource(R.string.gyro_step_y), String.format(Locale.US, "%.2f rad/s", y), rollDone),
+        Triple(stringResource(R.string.gyro_step_z), String.format(Locale.US, "%.2f rad/s", z), yawDone)
     )
 
     TestDetailScaffold(
-        title = "Giroskop",
+        title = stringResource(R.string.test_title_gyroscope),
         isPassEnabled = allDone,
         onBack = onBack,
         onFail = onFail,
@@ -135,7 +137,7 @@ fun GyroscopeTestScreen(
             }
 
             Text(
-                text = if (allDone) "Semua sumbu giroskop merespons" else "Putar perangkat pada ketiga sumbu",
+                text = if (allDone) stringResource(R.string.gyro_status_done) else stringResource(R.string.gyro_status_prompt),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(top = 14.dp)
             )
@@ -167,7 +169,7 @@ fun GyroscopeTestScreen(
                                 }
                             )
                         },
-                        supportingContent = { Text("Pembacaan: $reading") },
+                        supportingContent = { Text(stringResource(R.string.gyro_reading, reading)) },
                         content = { Text(title) }
                     )
                 }
