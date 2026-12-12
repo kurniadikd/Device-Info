@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.widget.Toast
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
@@ -24,7 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 object BillingManager {
     // Sesuaikan dengan Product ID One-Time Product di Google Play Console
-    const val PREMIUM_PRODUCT_ID = "premium_remove_ads"
+    const val PREMIUM_PRODUCT_ID = "premium"
 
     private const val PREFS_NAME = "device_info_billing_prefs"
     private const val KEY_IS_PREMIUM = "is_premium"
@@ -87,7 +88,9 @@ object BillingManager {
     }
 
     fun getFormattedPrice(details: ProductDetails): String? {
-        return details.oneTimePurchaseOfferDetailsList?.firstOrNull()?.formattedPrice
+        val offers = details.oneTimePurchaseOfferDetailsList
+        val offer = offers?.firstOrNull { it.offerId == PREMIUM_PRODUCT_ID } ?: offers?.firstOrNull()
+        return offer?.formattedPrice
     }
 
     fun launchPurchaseFlow(activity: Activity): BillingResult? {
@@ -98,7 +101,9 @@ object BillingManager {
             return null
         }
 
-        val offerToken = details.oneTimePurchaseOfferDetailsList?.firstOrNull()?.offerToken
+        val offers = details.oneTimePurchaseOfferDetailsList
+        val offer = offers?.firstOrNull { it.offerId == PREMIUM_PRODUCT_ID } ?: offers?.firstOrNull()
+        val offerToken = offer?.offerToken
         val productParamsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
             .setProductDetails(details)
         if (!offerToken.isNullOrBlank()) {
@@ -118,6 +123,8 @@ object BillingManager {
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                     queryProductDetails()
                     queryPurchases()
+                } else {
+                    Log.w("BillingManager", "Billing setup failed: ${billingResult.responseCode} - ${billingResult.debugMessage}")
                 }
             }
 
@@ -144,6 +151,8 @@ object BillingManager {
                 mainHandler.post {
                     _productDetails.value = details
                 }
+            } else {
+                Log.w("BillingManager", "QueryProductDetails failed: ${billingResult.responseCode} - ${billingResult.debugMessage}")
             }
         }
     }

@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -89,23 +90,24 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
 
     var showLanguageSheet by remember { mutableStateOf(false) }
     var currentLanguageTag by remember { mutableStateOf(AppLanguageManager.getCurrentLanguageTag(context)) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(configuration) {
         currentLanguageTag = AppLanguageManager.getCurrentLanguageTag(context)
     }
 
     val followSystemLabel = stringResource(R.string.theme_system)
-    val currentLanguageDisplayName = remember(currentLanguageTag, followSystemLabel) {
+    val currentLanguageDisplayName = remember(configuration, currentLanguageTag, followSystemLabel) {
         AppLanguageManager.getCurrentDisplayName(context, followSystemLabel)
     }
 
     val appVersionName = BuildConfig.VERSION_NAME
     val sectionAbout = stringResource(R.string.settings_section_about)
 
-    val defaultItems = remember(sectionAbout, appVersionName) {
+    val defaultItems = remember(configuration, sectionAbout, appVersionName) {
         listOf(
             SettingItem(
                 label = context.getString(R.string.settings_terms_label),

@@ -24,6 +24,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -34,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.dan.deviceinfo.R
 import com.dan.deviceinfo.util.AppLanguageManager
 import dev.vicart.compose.material.symbols.MaterialSymbol
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -54,8 +57,33 @@ fun LanguagePickerSheet(
     }
     val supportedLanguages = remember(context) { AppLanguageManager.getSupportedLanguages(context) }
 
+    val coroutineScope = rememberCoroutineScope()
+    val latestOnDismiss by rememberUpdatedState(onDismiss)
+    val latestOnSelectLanguage by rememberUpdatedState(onSelectLanguage)
+    var isDismissing by remember { mutableStateOf(false) }
+
+    fun dismissAndApply(tag: String) {
+        if (isDismissing) return
+        isDismissing = true
+        currentTag = tag
+        coroutineScope.launch {
+            sheetState.hide()
+        }.invokeOnCompletion {
+            if (!sheetState.isVisible) {
+                latestOnSelectLanguage(tag)
+            } else {
+                isDismissing = false
+            }
+        }
+    }
+
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            if (!isDismissing) {
+                isDismissing = true
+                latestOnDismiss()
+            }
+        },
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         dragHandle = { BottomSheetDefaults.DragHandle() }
@@ -88,13 +116,12 @@ fun LanguagePickerSheet(
                     selected = isSystemSelected,
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                        currentTag = AppLanguageManager.SYSTEM_TAG
-                        onSelectLanguage(AppLanguageManager.SYSTEM_TAG)
-                        onDismiss()
+                        dismissAndApply(AppLanguageManager.SYSTEM_TAG)
                     },
+                    enabled = !isDismissing,
                     shapes = ListItemDefaults.segmentedShapes(index = 0, count = totalOptions),
                     colors = ListItemDefaults.segmentedColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                     ),
                     trailingContent = {
                         if (isSystemSelected) {
@@ -121,13 +148,12 @@ fun LanguagePickerSheet(
                         selected = isSelected,
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                            currentTag = lang.tag
-                            onSelectLanguage(lang.tag)
-                            onDismiss()
+                            dismissAndApply(lang.tag)
                         },
+                        enabled = !isDismissing,
                         shapes = ListItemDefaults.segmentedShapes(index = index + 1, count = totalOptions),
                         colors = ListItemDefaults.segmentedColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                         ),
                         trailingContent = {
                             if (isSelected) {
